@@ -1,5 +1,5 @@
 """
-Desk Speaker case, version 0.1 (first draft, NOT test-printed).
+Desk Speaker case, version 0.3 (NOT test-printed yet).
 
 Run:  python3 case.py      -> writes the STL files into case/stl/
 Needs: pip install manifold3d trimesh numpy
@@ -11,9 +11,12 @@ y = depth (negative = front), z = height (up).
 Parts:
   body.stl        upper shell: screen window, sealed speaker box, top grille, radiator window
   base.stl        bottom tray: battery, boards, USB-C and switch holes in the back
-  lid.stl         plate between base and body: key holes, knob hole, screw holes
-  keycap.stl      print 3 (Vol-, Play, Vol+)
-  keycap_back.stl print 1 (Back)
+  lid.stl         key deck between base and body: 3 mechanical-key holes, Back key, knob, screw holes
+  grille.stl      thin grey cover glued into the recess on top (holes line up with the body's holes)
+  keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
+  keycap_back.stl print 1 (Back): sits on a 6 x 6 mm tact switch
+
+House colours (see docs/STYLE.md): white body/base/keycaps, light grey lid and grille, orange Back key.
 """
 import os
 import numpy as np
@@ -35,12 +38,13 @@ WINDOW_W, WINDOW_H = 47.0, 63.0   # visible window (active area listed as 46 x 6
 SCREEN_BOTTOM_Z = 0.5             # board rests just above the lid
 
 # Sealed speaker box
-DIVIDER_Y = -10.5     # front face of the wall that splits screen space from speaker box
+DIVIDER_Y = -21.0     # front face of the wall that splits screen space from speaker box
 DIVIDER_T = 2.5
 CHAMBER_FLOOR_T = 3.0
-DRIVER_D = 40.0       # speaker driver outside diameter
-DRIVER_CENTER_Y = 13.0
-GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 16.0
+DRIVER_D = 52.5       # 2" (52 mm) full-range driver, outside of the frame. 40.0 for the small one
+DRIVER_CENTER_Y = 8.0
+GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 22.0
+GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 1.2, 0.2    # grey cover: 4 mm white rim around it
 RADIATOR_W, RADIATOR_H, RADIATOR_CENTER_Z = 38.0, 58.0, 52.0   # set to your passive radiator
 
 # Base tray
@@ -51,15 +55,26 @@ SWITCH_W, SWITCH_H, SWITCH_X, SWITCH_Z = 9.0, 4.5, 15.0, 10.0
 
 # Lid / controls
 LID_T = 3.0
-KEY_CAP, KEY_GAP = 14.0, 0.6
-KEY_X = [-30.0, -13.0, 4.0]       # Vol-, Play, Vol+
-BACK_CAP, BACK_X = 9.0, 18.0
-ENC_HOLE_D, ENC_X = 7.5, 30.0
+# Mechanical keys (MX-style switches, e.g. Gateron/Outemu): they clip into a 14 x 14 mm hole
+# in a 1.5 mm plate. The lid is 3 mm, so it is thinned to 1.5 mm from below around the keys.
+MX_HOLE, MX_PLATE_T = 14.0, 1.5
+MX_BELOW = 5.0                     # switch body below the plate's top face, down to the perfboard
+KEY_CAP, KEY_PITCH = 17.0, 18.0
+KEY_X = [-31.0, -13.0, 5.0]        # Vol-, Play, Vol+
 CONTROLS_Y = -52.0
+# Back key: small orange pill on a 6 x 6 mm tact switch with a tall plunger (9.5 mm total height)
+BACK_W, BACK_L, BACK_X, BACK_Y = 9.0, 13.0, 21.0, -57.0
+BACK_TACT_H = 9.5                  # board to top of plunger
+BACK_GAP = 0.6
+# Knob (KY-040) above-right of Back, like a little control deck
+ENC_HOLE_D, ENC_X, ENC_Y = 7.5, 32.0, -47.0
+KEY_GAP = 0.6
 SCREW_HOLE_D, SCREW_PILOT_D, BOSS_D = 3.4, 2.6, 7.0
-TACT_HEAD_D = 7.2     # round head of the 12 x 12 tact switch (check yours)
-TACT_BODY_H = 3.5     # height of the switch body above its perfboard (check yours)
-# Key perfboard: about 54 x 22 mm, from x -38 to +16 and y -63.5 to -41.5 (cut a 5x7 cm board to size)
+TACT_BODY = 6.0       # 6 x 6 mm tact switch body
+TACT_BODY_H = 3.5     # body height (the plunger sticks up above it)
+TACT_PLUNGER_D = 3.5  # round plunger (check yours)
+# Keypad perfboard: about 66 x 25 mm, x -40 to +26, y -64 to -39 (cut a 5 x 7 cm board), top face at
+# MX_BELOW below the lid's top. The 4 WS2812B LEDs sit on it just in front of each key.
 BASE_FRONT_BOSS_Y = -41.0             # front screw posts sit just in front of the body, clear of the knob board
 
 # ---------------- helpers ----------------
@@ -112,14 +127,10 @@ def make_body():
     # driver locating ring under the top + grille holes
     ring_z = BODY_H - TOP_T - 3
     body += (cyl(0, DRIVER_CENTER_Y, ring_z, 3, DRIVER_D + 3) - cyl(0, DRIVER_CENTER_Y, ring_z - 1, 5, DRIVER_D + 0.4)) ^ inside
-    n = int(GRILLE_AREA_R // GRILLE_PITCH)
-    holes = []
-    for i in range(-n, n + 1):
-        for j in range(-n, n + 1):
-            x, y = i * GRILLE_PITCH, j * GRILLE_PITCH
-            if x * x + y * y <= GRILLE_AREA_R ** 2:
-                holes.append(cyl(x, DRIVER_CENTER_Y + y, BODY_H - TOP_T - 1, TOP_T + 2, GRILLE_HOLE_D))
-    body -= Manifold.batch_boolean(holes, OpType.Add)
+    body -= grille_holes(BODY_H - TOP_T - 1, TOP_T + 2)
+    # recess for the grey grille cover
+    gw, gd = BODY_W - 2 * GRILLE_INSET, BODY_D - 2 * GRILLE_INSET
+    body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, BODY_H - GRILLE_T))
 
     # passive radiator window in the back
     body -= box(-RADIATOR_W / 2, RADIATOR_W / 2, back_out - WALL - 1, back_out + 1,
@@ -129,6 +140,22 @@ def make_body():
     for x, y in BODY_BOSS:
         body += (cyl(x, y, 0, 10, BOSS_D) ^ inside) - cyl(x, y, -1, 12, SCREW_PILOT_D)
     return body
+
+def grille_holes(z0, h):
+    n = int(GRILLE_AREA_R // GRILLE_PITCH)
+    holes = []
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            x, y = i * GRILLE_PITCH, j * GRILLE_PITCH
+            if x * x + y * y <= GRILLE_AREA_R ** 2:
+                holes.append(cyl(x, DRIVER_CENTER_Y + y, z0, h, GRILLE_HOLE_D))
+    return Manifold.batch_boolean(holes, OpType.Add)
+
+# ---------------- grille cover (grey) ----------------
+def make_grille():
+    gw, gd = BODY_W - 2 * GRILLE_INSET - 2 * GRILLE_GAP, BODY_D - 2 * GRILLE_INSET - 2 * GRILLE_GAP
+    plate = rrect(gw, gd, BODY_R - GRILLE_INSET / 2 - GRILLE_GAP).extrude(GRILLE_T)
+    return plate - grille_holes(-1, GRILLE_T + 2)
 
 # ---------------- base ----------------
 def make_base():
@@ -147,34 +174,51 @@ def make_base():
 # ---------------- lid ----------------
 def make_lid():
     lid = rrect(BASE_W, BASE_D, BASE_R).extrude(LID_T).translate((0, BASE_CY, 0))
-    hole = KEY_CAP + KEY_GAP
+    # mechanical keys: 14 mm square holes, plate thinned to 1.5 mm from below (switch clips need that)
+    pocket_x0, pocket_x1 = KEY_X[0] - KEY_PITCH / 2, KEY_X[-1] + KEY_PITCH / 2 - 0.5
+    lid -= box(pocket_x0, pocket_x1, CONTROLS_Y - 8.5, CONTROLS_Y + 8.5, -1, LID_T - MX_PLATE_T)
     for x in KEY_X:
-        lid -= box(x - hole / 2, x + hole / 2, CONTROLS_Y - hole / 2, CONTROLS_Y + hole / 2, -1, LID_T + 1)
-    bh = BACK_CAP + KEY_GAP
-    lid -= box(BACK_X - bh / 2, BACK_X + bh / 2, CONTROLS_Y - bh / 2, CONTROLS_Y + bh / 2, -1, LID_T + 1)
-    lid -= cyl(ENC_X, CONTROLS_Y, -1, LID_T + 2, ENC_HOLE_D)
+        lid -= box(x - MX_HOLE / 2, x + MX_HOLE / 2, CONTROLS_Y - MX_HOLE / 2, CONTROLS_Y + MX_HOLE / 2, -1, LID_T + 1)
+    # Back key: pill-shaped hole
+    lid -= rrect(BACK_W + BACK_GAP, BACK_L + BACK_GAP, (BACK_W + BACK_GAP) / 2 - 0.01).extrude(LID_T + 2).translate((BACK_X, BACK_Y, -1))
+    lid -= cyl(ENC_X, ENC_Y, -1, LID_T + 2, ENC_HOLE_D)
     for x, y in BODY_BOSS + BASE_BOSS:
         lid -= cyl(x, y, -1, LID_T + 2, SCREW_HOLE_D)
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
-    # Supports under the lid that hold the key perfboard at the right height:
-    # keycap flange (1.2) + switch body (TACT_BODY_H) between the lid and the board.
-    # Two screw posts behind the keys + one rib in front (no room for front posts).
-    drop = 1.2 + TACT_BODY_H
+    # Supports under the lid that hold the keypad perfboard: its top face sits MX_BELOW under the lid's top.
+    drop = MX_BELOW - LID_T
     for x in (-27.0, 10.0):
         y = -41.5
         lid += cyl(x, y, -drop, drop, 5) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
-    lid += box(-34.0, 16.0, -64.0, -62.5, -drop, 0)
+    lid += box(-34.0, 12.0, -64.0, -62.5, -drop, 0)       # front rib (stops short of the Back key)
     return lid
 
-# ---------------- keycaps (put in from below, the flange stops them) ----------------
-def make_keycap(size):
-    h = 9.0
-    cap = rrect(size, size, 2.0).extrude(h)
-    flange = rrect(size + 3, size + 3, 2.0).extrude(1.2)
-    socket = cyl(0, 0, -1, 5, TACT_HEAD_D + 0.3)
-    return cap + flange - socket
+# ---------------- keycaps ----------------
+def make_keycap(size=KEY_CAP):
+    """Cap for an MX-style switch. Print it upside down (top on the bed)."""
+    h, top = 8.5, 1.6
+    cap = rrect(size, size, 2.5).extrude(h)
+    cap -= rrect(size - 2.4, size - 2.4, 1.5).extrude(h - top).translate((0, 0, -0.01))  # hollow: clears the switch
+    stem_len = 3.8
+    socket = cyl(0, 0, h - top - stem_len, stem_len, 5.6)
+    cross = box(-2.075, 2.075, -0.675, 0.675, h - top - stem_len - 1, h - top) + \
+            box(-0.675, 0.675, -2.075, 2.075, h - top - stem_len - 1, h - top)       # + shaped hole, 4.15 x 1.35
+    return cap + (socket - cross)
+
+def make_keycap_back():
+    """Orange pill for the Back key. A flange under the lid keeps it from falling out."""
+    board_top = LID_T - MX_BELOW                     # perfboard top, in lid coordinates
+    plunger_top = board_top + BACK_TACT_H
+    z0 = -1.2                                        # flange sits just under the lid
+    z1 = plunger_top + 1.5                           # cap top
+    pill = rrect(BACK_W, BACK_L, BACK_W / 2 - 0.01).extrude(z1 - z0).translate((BACK_X, BACK_Y, z0))
+    flange = rrect(BACK_W + 3, BACK_L + 3, BACK_W / 2 + 1.49).extrude(1.2).translate((BACK_X, BACK_Y, z0))
+    body_room = box(BACK_X - TACT_BODY / 2 - 0.3, BACK_X + TACT_BODY / 2 + 0.3, BACK_Y - TACT_BODY / 2 - 0.3,
+                    BACK_Y + TACT_BODY / 2 + 0.3, z0 - 1, board_top + TACT_BODY_H + 0.3)
+    socket = cyl(BACK_X, BACK_Y, z0 - 1, plunger_top - z0 + 1, TACT_PLUNGER_D + 0.3)
+    return (pill + flange - body_room - socket).translate((-BACK_X, -BACK_Y, 0))
 
 # ---------------- export ----------------
 def save(m, path):
@@ -192,6 +236,7 @@ if __name__ == "__main__":
     total += save(make_body(), os.path.join(out, "body.stl"))
     total += save(make_base(), os.path.join(out, "base.stl"))
     total += save(make_lid(), os.path.join(out, "lid.stl"))
-    total += 3 * save(make_keycap(KEY_CAP), os.path.join(out, "keycap.stl"))
-    total += save(make_keycap(BACK_CAP), os.path.join(out, "keycap_back.stl"))
+    total += save(make_grille(), os.path.join(out, "grille.stl"))
+    total += 3 * save(make_keycap(), os.path.join(out, "keycap.stl"))
+    total += save(make_keycap_back(), os.path.join(out, "keycap_back.stl"))
     print(f"Total plastic, roughly: {total:.0f} g")
