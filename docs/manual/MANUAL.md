@@ -53,9 +53,10 @@ There are two versions. Pick one before you buy parts:
 The full list with shop links and prices is in docs/PARTS.md (battery) and docs/POWER_OPTIONS.md (plug-in).
 
 **Both versions:** ESP32-WROOM-32 DevKitC (38 pin), MAX98357A amp, 2.8 inch SPI screen (ILI9341 or the Waveshare
-ST7789 capacitive), 52 mm 4 ohm 5 W speaker, passive radiator (about 50 x 70 mm), KY-040 knob + metal cap,
-3 MX-style mechanical switches, one 6 x 6 mm tact switch (9.5 mm tall), 4 WS2812B LEDs on 10 mm boards,
-1N4148 diode, 330 ohm resistor, 10 uF and 1000 uF capacitors, slide switch, perfboard, wire.
+ST7789 capacitive), 52 mm 4 ohm 5 W speaker, passive radiator (about 50 x 70 mm), the two circuit boards
+(docs/PCB.md, docs/ORDER_PCBWAY.md), EC11 knob + metal cap, 3 MX-style mechanical switches, one 6 x 6 mm tact switch
+(9.5 mm tall), 4 WS2812B LEDs, DS3231 clock board, GL5528 light sensor, the small resistors and capacitors on the
+boards, 1000 uF capacitor, headers and sockets, 12 jumper wires, slide switch.
 
 **Battery version adds:** 18650 cell (protected), 18650 holder, TP4056 charger + 5 V booster board (USB-C),
 2 x 100 kOhm resistors.
@@ -96,10 +97,9 @@ Build it on a breadboard or loose wires first, and test, before anything goes in
 3. **Amp and speaker.** MAX98357A: LRC to GPIO 25, BCLK to GPIO 26, DIN to GPIO 22, VIN to 5 V, GND to GND,
    speaker to + and -. Put the 1000 uF capacitor across 5 V and GND close to the amp.
 4. **Screen.** CS 5, DC 16, RESET 17, SCK 18, MOSI 23, MISO 19, VCC 5 V, LED 3.3 V, GND.
-5. **Keypad board** (one perfboard under the deck). Vol- GPIO 32, Play 33, Vol+ 27, Back 14 (other leg of each key
-   to GND). Knob: CLK 34, DT 35, SW 13, + to 3.3 V. Key lights: GPIO 4 through 330 ohm to the first LED's DIN,
-   each DOUT to the next DIN, LED power from 5 V through the 1N4148 diode, 10 uF across LED power and GND.
-   An 11-wire cable joins it to the main board (table in docs/WIRING.md).
+5. **The two boards.** The keypad board (keys, knob, key lights, light sensor) and the main board (ESP32 sockets,
+   amp, clock chip, plugs) carry all the wiring above, so most of the work is soldering parts into labelled holes.
+   12 jumper wires join J1 to J1. Soldering order and the pin table are in docs/PCB.md.
 6. **Battery sense (battery version only).** 100 kOhm from the cell's + to GPIO 36, and 100 kOhm from GPIO 36 to GND.
 
 ---pagebreak---
@@ -122,14 +122,15 @@ Build it on a breadboard or loose wires first, and test, before anything goes in
 
 # 8. Assemble
 1. Melt the 4 heat-set inserts into the body's corner posts with the soldering iron at about 220 °C.
-2. Push the 3 switches into the lid, then solder the keypad perfboard onto their pins so they line up. Screw the
-   board to the two posts with M2 screws. Fit the knob through its hole with its nut, and the knob cap.
+2. Push the 3 switches into the lid, then solder the keypad board onto their pins so they line up. Screw the
+   board to the two posts with M2 screws. Push the knob cap onto the knob shaft.
 3. Glue the speaker into its ring under the grille with a thin bead of hot glue all round. Fit the passive radiator
    over the back window with foam tape all round. Pass the speaker wire through the floor hole and fill it with hot glue.
    The box must be airtight or the bass is lost.
 4. Slide the screen up into its rails from below, glass towards the window. Glue the grey grille cover into the top recess.
-5. In the base: battery holder in the middle, front to back (battery version), power board with its port in the back
-   cut-out, slide switch in the other cut-out, ESP32 + amp perfboard beside it. Fix them with hot glue or tape.
+5. In the base: main board on its 4 posts (M2 screws), ESP32 in its sockets with USB-C at the back hole. Battery
+   version: holder left of the main board, charger with its port in the left back cut-out. Slide switch in the
+   right side wall. Power wires to J2, screen to J7, jumper wires J1 to J1.
 6. **Test everything with the case open.**
 7. Lid on the base (its rim drops inside), body on the lid, then the 4 M3 x 35 screws from underneath into the inserts.
    Snug, not tight. Stick the rubber feet into the 4 round seats.
@@ -158,6 +159,12 @@ Events and reminders, Messages, Backgrounds (7 themes, Studio is the default), I
 **Phone web page:** type a message to the screen, add alarms (time, days, label), reminders (date, time, text) and
 events (date, title), pick a background, set bass and treble, change Wi-Fi settings and the Wi-Fi extender.
 
+**Pairing a new phone:** go to the Info page and press the knob. For 2 minutes new phones can find DeskSpeaker.
+
+**Web page PIN:** set a 4-8 digit PIN in Settings. Forgot it? On the Info page, hold the knob to clear it.
+
+**Screen brightness:** Auto (follows the room light) or a fixed level, on the Sound and screen page.
+
 **Wi-Fi extender:** in Settings, tick Wi-Fi extender and give it a password of 8 or more characters. The speaker makes
 a second Wi-Fi called DeskSpeaker-Extender. Expect a few Mb/s, and music may stutter while it is busy.
 
@@ -178,12 +185,13 @@ a second Wi-Fi called DeskSpeaker-Extender. Expect a few Mb/s, and music may stu
 | Keys do nothing | check the key wires and the shared GND on the keypad board |
 | Knob turns the wrong way | swap the CLK and DT wires |
 | Key lights off or wrong colour | check the diode direction and that GPIO 4 goes to the FIRST LED's DIN |
-| Clock shows --:-- | the speaker has no Wi-Fi yet: see First start, step 3 |
+| Clock shows --:-- | the clock chip's coin cell is flat or missing, and there is no Wi-Fi yet: see First start, step 3 |
+| A new phone can't find it | press the knob on the Info page (pairing mode) |
 | deskspeaker.local doesn't open | use the IP address on the Info page instead |
 | Music stutters | turn off the Wi-Fi extender |
 
 # 13. Make it yours
 The firmware is split into small files, one per job, so you can change one thing at a time:
 eq.cpp (bass/treble maths), backgrounds.cpp (themes), ui.cpp (pages), net.cpp (web page), schedule.cpp (alarms).
-Ideas: a weather card, a Pomodoro timer, a music visualizer, a Mid tone control, a PIN for the web page, touch support
+Ideas: a weather card, a Pomodoro timer, a music visualizer, a Mid tone control, touch support
 for the capacitive screen, a Thai font. The tests in firmware/tests show how to check code on your computer first.

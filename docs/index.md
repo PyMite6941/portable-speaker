@@ -20,6 +20,8 @@ Not tested on real hardware yet. Version 0.3, 24 December 2026.
 | [Two versions: battery or plug-in](POWER_OPTIONS.md) | Ratings for each, how they score against each other, plug-in parts and wiring |
 | [Parts list](PARTS.md) | Thai shop links and prices |
 | [Wiring](WIRING.md) | Pin table, power chain, keypad cable |
+| [Circuit boards](PCB.md) | The keypad and main boards, soldering order |
+| [Order the boards](ORDER_PCBWAY.md) | PCBWay steps and quote |
 | [Printing and assembly](ASSEMBLY.md) | Cheap printing, print settings, screws and inserts, battery safety |
 | [Features and controls](FEATURES.md) | Every screen page, key and the phone web page |
 | [Which screen?](SCREEN_OPTIONS.md) | The nicest screen that still plays Bluetooth music |

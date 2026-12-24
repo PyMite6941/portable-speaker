@@ -44,12 +44,12 @@ if it will live in the sun.
 |---|---|---|---|
 | M3 x 35 mm screw, round head, stainless | 4 | Go up from under the base, through base post + lid, into the body. One set of screws holds all 3 parts | ฿10 per 5, arduitronics, checked 24 Dec 2026 |
 | M3 heat-set insert, brass, about 5 mm long, 4.6 mm outside | 4 (+4 spare) | Melted into the body's corner posts. Metal threads: you can open and close the case many times | ~฿60 for 50, UNCHECKED (Lazada/Shopee "heat set insert M3") |
-| M2 x 6 mm screw | 2 | Hold the keypad perfboard on the two posts under the lid | ~฿10, UNCHECKED |
+| M2 x 6 mm self-tapping screw | 6 | 2 hold the keypad board on the posts under the lid, 4 hold the main board on the floor posts | ~฿15, UNCHECKED |
 | Rubber feet, stick-on, 10 mm round | 4 | Grip on the desk, stop buzzing | ~฿20, UNCHECKED |
 | Foam tape, 1-2 mm | a strip | Seals the passive radiator against the back wall | ~฿20, UNCHECKED |
 | Hot glue | | Seals the wire hole in the speaker box, holds wires | you probably have it |
 | Kapton or electrical tape | | Insulates the battery holder and boards from each other | ~฿20, UNCHECKED |
-| 11-wire ribbon or 11 jumper wires, 10-15 cm | 1 | Keypad board to main board | ~฿20, UNCHECKED |
+| 12 female-female jumper wires, 10 cm | 1 set | Keypad board to main board (J1 to J1) | ~฿20, UNCHECKED |
 | Heat-shrink tube | a few | Covers solder joints on the battery wires | ~฿20, UNCHECKED |
 
 Brass standoffs and plastic screws are listed on cybertice's M3 page if you'd rather bolt the boards to posts.
@@ -65,19 +65,19 @@ the body, and the M3 screws will cut their own thread into the plastic (fine for
 
 ## 6. Assembly order
 1. **Set the booster to 5.0 V** with a multimeter before it touches anything (see `WIRING.md`).
-2. **Keypad board** (perfboard about 64 x 23 mm, from a 5 x 7 cm board): push the 3 mechanical switches through the
-   lid's key holes first, then lay the perfboard on their pins and solder, so they line up perfectly. Add the 6 x 6 mm
-   Back switch, the 4 WS2812B LEDs just in front of each key, R3 (330 ohm), D1 (1N4148) and C2 (10 uF) as in the
-   schematic box "KEYPAD BOARD". Screw the board to the two lid posts with M2 screws.
-3. **Knob**: KY-040 through the lid's round hole, nut on top, metal cap on the shaft.
+2. **Keypad board** (`PCB.md`): solder the small parts, the LEDs, the light sensor, the Back button and the EC11
+   knob first, then the 12-pin plug from the BOTTOM. Push the 3 mechanical switches through the lid's key holes, lay
+   the board on their pins and solder them, so they line up perfectly. Screw the board to the two lid posts (M2).
+3. **Knob cap**: the knob's body pokes up through the square hole; push the metal cap onto the shaft.
 4. **Speaker box (body)**: driver face-up under the grille, sitting in its ring. A thin bead of hot glue all round
    the frame makes it airtight. Passive radiator over the back window with foam tape all round, then hot glue at the
    corners. Speaker wire through the hole in the box floor, then **fill the hole with hot glue**.
 5. **Screen**: slide the board up into its rails from below, glass towards the window.
 6. **Grille cover**: glue the grey cover into the recess on top. Check the holes line up before the glue sets.
-7. **Base**: battery holder in the middle of the base, running front to back (between the 4 screw posts, clear of the
-   knob board). Charger/booster with its USB-C port in the back cut-out, slide switch in the other cut-out.
-   ESP32 + amp perfboard beside the battery. Hot glue or double-sided tape holds them.
+7. **Base**: main board on its 4 floor posts (M2 screws), ESP32 plugged into its sockets with the USB-C at the back
+   hole. Battery version: holder on the left of the main board, running front to back; charger/booster at the
+   back-left with its USB-C in the left back cut-out. Slide switch in the right side wall. Wires to the main board's
+   J2 (5V, GND, BAT+), the screen to J7, the speaker to the amp, the 12 jumper wires from J1 to the keypad's J1.
 8. **Test everything with the case open**: Bluetooth music, every key, knob, key lights, screen, charging.
 9. **Close it**: lid on the base (its rim drops inside the base walls), body on the lid, then the 4 M3 x 35 screws
    from underneath into the inserts. Tighten until snug: over-tightening cracks PLA.
@@ -112,5 +112,5 @@ A lithium cell stores a lot of energy. These rules keep it boring:
 - **Walls are 2.5 mm** and the speaker box walls don't buzz at that thickness (with 3 perimeters).
 - **The lid has a rim** that drops 3 mm inside the base walls: the lid can't slide, and the deck stays flat when you
   press keys.
-- **Keys push down onto the perfboard, and the perfboard sits on posts**, so pressing hard doesn't bend the lid.
+- **Keys push down onto the keypad board, and the board sits on posts and hangs from the switches**, so pressing hard doesn't bend the lid.
 - **The screen sits in rails** and is pressed against the window by the lips, so no screws go through the screen board.
