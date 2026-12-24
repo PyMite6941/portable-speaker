@@ -45,6 +45,16 @@ I2SStream i2s;                       // the "pipe" to the amp
 BluetoothA2DPSink a2dp(i2s);         // the Bluetooth speaker
 Adafruit_ILI9341 tft(PIN_TFT_CS, PIN_TFT_DC, PIN_TFT_RST);
 
+// ---------- Key type ----------
+// Defined near the top on purpose: the Arduino IDE writes function
+// prototypes above your first function, so any type used by a function
+// (like pressed(Key &k) below) must be declared before that point.
+struct Key {
+  int pin;
+  bool lastDown;
+  unsigned long lastChange;
+};
+
 // ---------- Shared data ----------
 // The Bluetooth callbacks run in a different task (a different "thread").
 // Drawing on the screen from there can crash, so the callbacks only copy
@@ -78,11 +88,6 @@ void onConnection(esp_a2d_connection_state_t state, void *) {
 // ---------- Simple key reading ----------
 // Returns true once per press (on the moment the key goes down).
 // This is "polling with a debounce time". Later you can rewrite it.
-struct Key {
-  int pin;
-  bool lastDown;
-  unsigned long lastChange;
-};
 Key keyVolDown = {PIN_KEY_VOLDOWN, false, 0};
 Key keyPlay    = {PIN_KEY_PLAY,    false, 0};
 Key keyVolUp   = {PIN_KEY_VOLUP,   false, 0};
