@@ -11,8 +11,9 @@ It is an original design inspired by retro desk speakers; the extra features com
 |---|---|
 | `docs/PARTS.md` | Parts list with Thai shop links and prices |
 | `docs/WIRING.md` | Pin table and power chain |
-| `hardware/schematic.png` | Wiring schematic (also `.svg`; rebuild with `python3 hardware/schematic.py`) |
-| `case/` | Parametric 3D case (`case.py`) and ready STL files in `case/stl/` |
+| `hardware/kicad/` | KiCad 7+ schematic (`speaker.kicad_sch`, PDF, custom symbols). Rebuild with `python3 hardware/kicad/make_schematic.py` |
+| `hardware/schematic.png` | Picture of the schematic |
+| `case/` | Parametric 3D case (`case.py`), fit check (`check_fit.py`) and ready STL files in `case/stl/` |
 | `docs/CASE.md` | Case idea and what to measure before printing |
 | `firmware/desk_speaker/` | Starter firmware (Arduino IDE or PlatformIO) |
 | `docs/BUILD_PLAN.md` | Build steps and the 14 software features to write yourself |
@@ -21,7 +22,8 @@ It is an original design inspired by retro desk speakers; the extra features com
 - Parts: not ordered yet.
 - Case: version 0.1, not test-printed. Measure real parts first (see `docs/CASE.md`).
 - Firmware: starter only. Bluetooth audio, 3 keys and a now-playing screen. Not run on hardware yet.
-  GitHub Actions compiles it on every push.
+  GitHub Actions compiles it on every push, runs KiCad's electrical rules check on the schematic,
+  and checks that the case parts fit together.
 
 ## Hardware in one line
 ESP32-WROOM-32 (classic Bluetooth audio) → I2S → MAX98357A amp → 40 mm speaker + passive radiator,
