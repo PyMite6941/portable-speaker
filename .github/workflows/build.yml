@@ -17,10 +17,23 @@ jobs:
           arduino-cli config set library.enable_unsafe_install true
           arduino-cli core update-index
           arduino-cli core install esp32:esp32
-          arduino-cli lib install "Adafruit ILI9341" "Adafruit GFX Library"
+          arduino-cli lib install "Adafruit ILI9341" "Adafruit GFX Library" "Adafruit ST7735 and ST7789 Library" "Adafruit NeoPixel"
           arduino-cli lib install --git-url https://github.com/pschatzmann/arduino-audio-tools.git https://github.com/pschatzmann/ESP32-A2DP.git
-      - name: Compile
+      - name: Compile (2.8" ILI9341 screen)
         run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app firmware/desk_speaker
+      - name: Compile (2.8" ST7789 screen)
+        run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app --build-property "compiler.cpp.extra_flags=-DSCREEN_ST7789" firmware/desk_speaker
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alarm, reminder and message logic
+        working-directory: firmware/tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_schedule.cpp ../desk_speaker/schedule.cpp -o test_schedule && ./test_schedule
+      - name: Bass and treble maths
+        working-directory: firmware/tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_eq.cpp ../desk_speaker/eq.cpp -o test_eq && ./test_eq
 
   case:
     runs-on: ubuntu-latest
