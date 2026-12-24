@@ -1,0 +1,109 @@
+# Printing and assembly
+
+Goal: a case that is cheap to print, strong, safe for the battery, and can be opened again for repairs.
+Nothing here is test-printed yet, so print the small test pieces first.
+
+## 1. Printing it cheaply on your own printer
+The cheapest way is the printer you already have. All parts together are about **224 g of PLA**
+(from `case/case.py`, solid-model weight; with normal infill it is less).
+At an UNCHECKED ~฿450-600 per 1 kg spool, that is about **฿100-135 of filament**.
+
+Ways to spend less:
+- Print with **3 walls (perimeters) and 15% gyroid infill**. Walls give the strength; infill mostly adds weight.
+- **Test pieces first** (cost a few baht each, see step 3) instead of reprinting a 122 g body.
+- Use 0.24-0.28 mm layers for the base and lid (nobody sees inside), 0.16-0.2 mm for the body and keycaps (they show).
+- Leftover filament ends are perfect for keycaps and the grille.
+
+Why not a print service? JLC3DP or a Thai print shop would charge for every part plus shipping (UNCHECKED, likely
+several hundred baht), which eats the budget the better screen and speaker need.
+
+## 2. Print settings (PLA)
+| Part | Colour | Orientation | Supports | Notes |
+|---|---|---|---|---|
+| body.stl | White | Upright, the open bottom on the bed | Only under the screen window top edge (or none: it is a short bridge) | 3 walls. Biggest part, about 5-7 h |
+| base.stl | White | Floor on the bed | None | 3 walls. The screw-head recesses face down: fine without supports |
+| lid.stl | Light grey | **Upside down** (top face on the bed) | None | Gives a smooth top. The posts and rim then point up |
+| grille.stl | Light grey | Flat | None | 0.2 mm layers, 100% infill (it is only 1.2 mm) |
+| keycap.stl x 3 | White | **Upside down** (top on the bed) | None | Slow outer wall, 0.12-0.16 mm layers for a tight stem fit |
+| keycap_back.stl | Orange | Flange on the bed | None | |
+
+PLA is fine indoors. Don't leave the speaker in a hot car: PLA softens at about 55-60 °C. PETG is the next step up
+if it will live in the sun.
+
+## 3. Test before the big prints
+1. **Lid** (29 g, about 1.5 h): push one mechanical switch into a key hole. It should click in and hold.
+   Check the knob shaft fits the 7.5 mm hole and the Back key slides freely.
+2. **One keycap**: push it on a switch. Too tight? Scale the cross hole up 2% or shave it. Too loose? A drop of
+   super glue on the stem and let it dry before trying again.
+3. **A strip of the body wall with one corner post** (cut it in your slicer): melt one heat-set insert in (step 5).
+4. Hold the real screen, driver and radiator against the drawings in `case/case.py` and measure.
+   Change the numbers at the top of `case.py`, run `python3 case/case.py` and `python3 case/check_fit.py`.
+
+## 4. Hardware you need
+| Item | Qty | What it does | Price |
+|---|---|---|---|
+| M3 x 35 mm screw, round head, stainless | 4 | Go up from under the base, through base post + lid, into the body. One set of screws holds all 3 parts | ฿10 per 5, arduitronics, checked 24 Dec 2026 |
+| M3 heat-set insert, brass, about 5 mm long, 4.6 mm outside | 4 (+4 spare) | Melted into the body's corner posts. Metal threads: you can open and close the case many times | ~฿60 for 50, UNCHECKED (Lazada/Shopee "heat set insert M3") |
+| M2 x 6 mm screw | 2 | Hold the keypad perfboard on the two posts under the lid | ~฿10, UNCHECKED |
+| Rubber feet, stick-on, 10 mm round | 4 | Grip on the desk, stop buzzing | ~฿20, UNCHECKED |
+| Foam tape, 1-2 mm | a strip | Seals the passive radiator against the back wall | ~฿20, UNCHECKED |
+| Hot glue | | Seals the wire hole in the speaker box, holds wires | you probably have it |
+| Kapton or electrical tape | | Insulates the battery holder and boards from each other | ~฿20, UNCHECKED |
+| 11-wire ribbon or 11 jumper wires, 10-15 cm | 1 | Keypad board to main board | ~฿20, UNCHECKED |
+| Heat-shrink tube | a few | Covers solder joints on the battery wires | ~฿20, UNCHECKED |
+
+Brass standoffs and plastic screws are listed on cybertice's M3 page if you'd rather bolt the boards to posts.
+
+## 5. Heat-set inserts (the strong way to hold screws in plastic)
+Why: a screw cut straight into PLA wears out after a few openings. A brass insert gives real metal threads.
+1. Heat your soldering iron to about **220 °C** (PLA). Use an old tip or a cheap insert tip.
+2. Set the insert on the hole in a corner post (the hole is 4.0 mm, the insert is a bit bigger on purpose).
+3. Press gently and straight down. Let the heat do the work: about 3-5 seconds. Stop when it is flush.
+4. While it is still warm, put a flat piece of metal on top to keep it level. Wait 30 s.
+No inserts yet? The 4.0 mm hole is too big for a screw on its own. Set `INSERT_D = 2.6` in `case.py` before printing
+the body, and the M3 screws will cut their own thread into the plastic (fine for a few openings).
+
+## 6. Assembly order
+1. **Set the booster to 5.0 V** with a multimeter before it touches anything (see `WIRING.md`).
+2. **Keypad board** (perfboard about 64 x 23 mm, from a 5 x 7 cm board): push the 3 mechanical switches through the
+   lid's key holes first, then lay the perfboard on their pins and solder, so they line up perfectly. Add the 6 x 6 mm
+   Back switch, the 4 WS2812B LEDs just in front of each key, R3 (330 ohm), D1 (1N4148) and C2 (10 uF) as in the
+   schematic box "KEYPAD BOARD". Screw the board to the two lid posts with M2 screws.
+3. **Knob**: KY-040 through the lid's round hole, nut on top, metal cap on the shaft.
+4. **Speaker box (body)**: driver face-up under the grille, sitting in its ring. A thin bead of hot glue all round
+   the frame makes it airtight. Passive radiator over the back window with foam tape all round, then hot glue at the
+   corners. Speaker wire through the hole in the box floor, then **fill the hole with hot glue**.
+5. **Screen**: slide the board up into its rails from below, glass towards the window.
+6. **Grille cover**: glue the grey cover into the recess on top. Check the holes line up before the glue sets.
+7. **Base**: battery holder in the middle of the base, running front to back (between the 4 screw posts, clear of the
+   knob board). Charger/booster with its USB-C port in the back cut-out, slide switch in the other cut-out.
+   ESP32 + amp perfboard beside the battery. Hot glue or double-sided tape holds them.
+8. **Test everything with the case open**: Bluetooth music, every key, knob, key lights, screen, charging.
+9. **Close it**: lid on the base (its rim drops inside the base walls), body on the lid, then the 4 M3 x 35 screws
+   from underneath into the inserts. Tighten until snug: over-tightening cracks PLA.
+10. Rubber feet in the 4 round seats under the base.
+
+## 7. Battery safety (please read)
+A lithium cell stores a lot of energy. These rules keep it boring:
+- **Buy a genuine cell from a real shop** (for example the Panasonic NCR18650B protected cell, ฿200 at mcucity,
+  checked 24 Dec 2026, out of stock that day). Avoid "9900 mAh" cells: those numbers are fake.
+  A protected cell is about 70 mm long; check it fits your holder (standard holders are made for 65-70 mm).
+- The charger board already has a protection chip (stops over-charge, over-discharge and short circuits).
+  A protected cell adds a second guard. Two guards is the safe choice.
+- **Never solder directly onto the cell.** Use the holder.
+- Put **tape over the holder's metal ends** and between boards, so nothing can touch if the case is dropped.
+- Battery wires: at least 22 AWG (thicker than jumper wires), red = +, black = -, heat-shrink every joint.
+- Leave a little air around the charger/booster: it gets warm while charging.
+- **Don't charge it unattended for the first few times.** If anything gets hot, smells or swells, unplug it and take
+  the cell out.
+- Keep the slide switch off when you plug USB into the ESP32 for programming (two power sources fighting).
+
+## 8. Strength notes (why the case is built this way)
+- **One screw set through all three parts** clamps base, lid and body together like a sandwich. A load on the body
+  goes down the screw into the base posts, not into thin plastic.
+- **Corner posts are 8 mm wide** with the insert in the middle: 2 mm of plastic around the insert.
+- **Walls are 2.5 mm** and the speaker box walls don't buzz at that thickness (with 3 perimeters).
+- **The lid has a rim** that drops 3 mm inside the base walls: the lid can't slide, and the deck stays flat when you
+  press keys.
+- **Keys push down onto the perfboard, and the perfboard sits on posts**, so pressing hard doesn't bend the lid.
+- **The screen sits in rails** and is pressed against the window by the lips, so no screws go through the screen board.
