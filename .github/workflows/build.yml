@@ -22,22 +22,38 @@ jobs:
       - name: Compile
         run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app firmware/desk_speaker
 
-  case-and-schematic:
+  case:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install manifold3d trimesh numpy schemdraw matplotlib
+      - run: pip install manifold3d trimesh numpy matplotlib
       - name: Build the case STL files
         run: python case/case.py
-      - name: Draw the schematic
-        run: python hardware/schematic.py
+      - name: Check the parts fit together
+        run: python case/check_fit.py
       - uses: actions/upload-artifact@v4
         with:
-          name: case-stl-and-schematic
+          name: case-stl
+          path: case/stl/
+
+  schematic:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:8.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Electrical rules check (ERC)
+        run: kicad-cli sch erc --severity-error --exit-code-violations -o erc.rpt hardware/kicad/speaker.kicad_sch || (cat erc.rpt; exit 1)
+      - name: Export PDF
+        run: kicad-cli sch export pdf -o speaker.pdf hardware/kicad/speaker.kicad_sch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schematic
           path: |
-            case/stl/
-            hardware/schematic.svg
-            hardware/schematic.png
+            erc.rpt
+            speaker.pdf

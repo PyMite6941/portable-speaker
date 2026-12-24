@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "speaker")(type "KiCad")(uri "${KIPRJMOD}/speaker.kicad_sym")(options "")(descr "Desk Speaker modules"))
+)

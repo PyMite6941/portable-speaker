@@ -1,0 +1,273 @@
+"""
+Builds the KiCad 7 schematic for the Desk Speaker.
+
+Run:   python3 make_schematic.py
+Makes: speaker.kicad_sch   (open it in KiCad 7 or newer)
+       speaker.kicad_sym   (the custom module symbols, so you can reuse them)
+       speaker.kicad_pro, sym-lib-table
+
+Why a script? Every wire here is a "net label": two pins with the same label are
+connected. Changing a pin = change one line in MODULES or PARTS below and re-run.
+KiCad's own symbols (resistor, switch, ...) are copied from your KiCad install.
+
+Check it:  kicad-cli sch erc speaker.kicad_sch
+"""
+import os, re, uuid, json
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KICAD_SYM_DIR = os.environ.get("KICAD7_SYMBOL_DIR", "/usr/share/kicad/symbols")
+ROOT_UUID = "5b4c3e2a-0000-4000-8000-5be4cea0d001"   # fixed, so re-runs give the same file
+G = 2.54                                               # KiCad grid (0.1 inch)
+
+_n = 0
+def uid():
+    """Stable UUIDs: the same script always makes the same file (nice git diffs)."""
+    global _n
+    _n += 1
+    return str(uuid.uuid5(uuid.UUID(ROOT_UUID), str(_n)))
+
+def fnt(extra=""):
+    return f'(effects (font (size 1.27 1.27)){extra})'
+
+# ---------------------------------------------------------------- custom module symbols
+# Each module is a box. Pins: (name, side) where side is "L" or "R".
+# Pin numbers follow the list order. None = leave a gap.
+MODULES = {
+    "ESP32_DevKitC_38": dict(
+        ref="U", value="ESP32-WROOM-32 DevKitC (38 pin)", width=22.86,
+        left=["3V3", "EN", "IO36_VP", "IO39_VN", "IO34", "IO35", "IO32", "IO33", "IO25", "IO26",
+              "IO27", "IO14", "IO12", "GND", "IO13", "SD2", "SD3", "CMD", "5V"],
+        right=["GND", "IO23", "IO22", "TX0", "RX0", "IO21", "GND", "IO19", "IO18", "IO5",
+               "IO17", "IO16", "IO4", "IO0", "IO2", "IO15", "SD1", "SD0", "CLK"]),
+    "TFT_ILI9341_2.8": dict(
+        ref="DS", value="2.8in ILI9341 SPI screen", width=17.78,
+        left=["VCC", "GND", "CS", "RESET", "DC", "SDI_MOSI", "SCK", "LED", "SDO_MISO",
+              "T_CLK", "T_CS", "T_DIN", "T_DO", "T_IRQ"],
+        right=["SD_CS", "SD_MOSI", "SD_MISO", "SD_SCK"]),
+    "MAX98357A_module": dict(
+        ref="U", value="MAX98357A I2S amp", width=15.24,
+        left=["LRC", "BCLK", "DIN", "GAIN", "SD", "GND", "VIN"],
+        right=["SPK+", "SPK-"]),
+    "KY040_encoder": dict(
+        ref="SW", value="KY-040 rotary encoder", width=15.24,
+        left=["CLK", "DT", "SW", "+", "GND"], right=[]),
+    "Charger_Boost_module": dict(
+        ref="U", value="TP4056 charger + 5V boost (USB-C)", width=17.78,
+        left=["B+", "B-"], right=["OUT+", "OUT-"]),
+}
+
+def module_symbol(name, m, libname="speaker"):
+    """Return (lib symbol text, {pin name: (x, y, angle, number)}) in symbol coords (y up)."""
+    rows = max(len(m["left"]), len(m["right"]))
+    w = m["width"]
+    top = G * ((rows + 2) // 2)          # keep every pin on the 2.54 mm grid
+    bottom = top - (rows + 1) * G
+    pins, out = {}, []
+    num = 1
+    for side, names in (("L", m["left"]), ("R", m["right"])):
+        for i, pname in enumerate(names):
+            y = top - G * (i + 1)
+            if side == "L":
+                x, ang = -w / 2 - G, 0
+            else:
+                x, ang = w / 2 + G, 180
+            key = pname if pname not in pins else f"{pname}#{num}"
+            pins[key] = (x, y, ang, str(num))
+            out.append(f'(pin passive line (at {x:.2f} {y:.2f} {ang}) (length {G}) '
+                       f'(name "{pname}" {fnt()}) (number "{num}" {fnt()}))')
+            num += 1
+    body = (f'(symbol "{name}_0_1" (rectangle (start {-w/2:.2f} {top:.2f}) (end {w/2:.2f} {bottom:.2f}) '
+            f'(stroke (width 0.254) (type default)) (fill (type background))))')
+    full = libname + ":" + name if libname else name
+    text = (f'(symbol "{full}" (in_bom yes) (on_board yes)\n'
+            f'  (property "Reference" "{m["ref"]}" (at 0 {top + 1.27:.2f} 0) {fnt()})\n'
+            f'  (property "Value" "{m["value"]}" (at 0 {bottom - 1.27:.2f} 0) {fnt()})\n'
+            f'  (property "Footprint" "" (at 0 0 0) {fnt(" hide")})\n'
+            f'  (property "Datasheet" "" (at 0 0 0) {fnt(" hide")})\n'
+            f'  {body}\n  (symbol "{name}_1_1" {" ".join(out)})\n)')
+    return text, pins
+
+# ---------------------------------------------------------------- KiCad library symbols
+def lib_symbol(lib, name):
+    t = open(os.path.join(KICAD_SYM_DIR, lib + ".kicad_sym")).read()
+    i = t.find(f'(symbol "{name}"')
+    if i < 0:
+        raise SystemExit(f"{lib}:{name} not found in {KICAD_SYM_DIR}")
+    d = 0
+    for j in range(i, len(t)):
+        if t[j] == "(":
+            d += 1
+        elif t[j] == ")":
+            d -= 1
+            if d == 0:
+                break
+    blk = t[i:j + 1].replace(f'(symbol "{name}"', f'(symbol "{lib}:{name}"', 1)
+    pins = {}
+    for m in re.finditer(r'\(pin \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+) (\d+)\).*?\(number "([^"]+)"', blk, re.S):
+        pins[m.group(4)] = (float(m.group(1)), float(m.group(2)), int(m.group(3)), m.group(4))
+    return blk, pins
+
+# ---------------------------------------------------------------- what is on the sheet
+# Each part: ref, lib id, position (mm, top-left of sheet = 0,0), and what each pin connects to.
+#   "NET"     -> net label
+#   "@GND" / "@+5V" / "@+3V3" -> power symbol
+#   None      -> no-connect flag (pin left unused on purpose)
+NC = None
+PARTS = [
+    ("U1", "speaker:ESP32_DevKitC_38", (180.34, 101.6), {
+        "3V3": "@+3V3", "EN": NC, "IO36_VP": "BATT_SENSE", "IO39_VN": NC, "IO34": "ENC_CLK",
+        "IO35": "ENC_DT", "IO32": "KEY_VOLDOWN", "IO33": "KEY_PLAY", "IO25": "I2S_LRC",
+        "IO26": "I2S_BCLK", "IO27": "KEY_VOLUP", "IO14": "KEY_BACK", "IO12": NC, "GND": "@GND",
+        "IO13": "ENC_SW", "SD2": NC, "SD3": NC, "CMD": NC, "5V": "@+5V",
+        "GND#20": "@GND", "IO23": "SPI_MOSI", "IO22": "I2S_DIN", "TX0": NC, "RX0": NC, "IO21": NC,
+        "GND#26": "@GND", "IO19": "SPI_MISO", "IO18": "SPI_SCK", "IO5": "TFT_CS", "IO17": "TFT_RST",
+        "IO16": "TFT_DC", "IO4": NC, "IO0": NC, "IO2": NC, "IO15": NC, "SD1": NC, "SD0": NC, "CLK": NC}),
+    ("DS1", "speaker:TFT_ILI9341_2.8", (73.66, 81.28), {
+        "VCC": "@+5V", "GND": "@GND", "CS": "TFT_CS", "RESET": "TFT_RST", "DC": "TFT_DC",
+        "SDI_MOSI": "SPI_MOSI", "SCK": "SPI_SCK", "LED": "@+3V3", "SDO_MISO": "SPI_MISO",
+        "T_CLK": NC, "T_CS": NC, "T_DIN": NC, "T_DO": NC, "T_IRQ": NC,
+        "SD_CS": NC, "SD_MOSI": NC, "SD_MISO": NC, "SD_SCK": NC}),
+    ("U2", "speaker:MAX98357A_module", (299.72, 66.04), {
+        "LRC": "I2S_LRC", "BCLK": "I2S_BCLK", "DIN": "I2S_DIN", "GAIN": NC, "SD": NC,
+        "GND": "@GND", "VIN": "@+5V", "SPK+": "SPK_P", "SPK-": "SPK_N"}),
+    ("LS1", "Device:Speaker", (347.98, 63.5), {"1": "SPK_P", "2": "SPK_N"}),
+    ("SW5", "speaker:KY040_encoder", (299.72, 134.62), {
+        "CLK": "ENC_CLK", "DT": "ENC_DT", "SW": "ENC_SW", "+": "@+3V3", "GND": "@GND"}),
+    ("SW1", "Switch:SW_Push", (276.86, 175.26), {"1": "KEY_VOLDOWN", "2": "@GND"}),
+    ("SW2", "Switch:SW_Push", (276.86, 193.04), {"1": "KEY_PLAY", "2": "@GND"}),
+    ("SW3", "Switch:SW_Push", (276.86, 210.82), {"1": "KEY_VOLUP", "2": "@GND"}),
+    ("SW4", "Switch:SW_Push", (276.86, 228.6), {"1": "KEY_BACK", "2": "@GND"}),
+    ("BT1", "Device:Battery_Cell", (50.8, 205.74), {"1": "BAT_P", "2": "BAT_N"}),
+    ("U3", "speaker:Charger_Boost_module", (101.6, 205.74), {
+        "B+": "BAT_P", "B-": "BAT_N", "OUT+": "VBOOST", "OUT-": "@GND"}),
+    ("SW6", "Switch:SW_SPST", (152.4, 203.2), {"1": "VBOOST", "2": "@+5V"}),
+    ("C1", "Device:C_Polarized", (190.5, 205.74), {"1": "@+5V", "2": "@GND"}),
+    ("R1", "Device:R", (101.6, 228.6), {"1": "BAT_P", "2": "BATT_SENSE"}),
+    ("R2", "Device:R", (101.6, 274.32), {"1": "BATT_SENSE", "2": "@GND"}),
+]
+VALUES = {"LS1": "40mm 4ohm 3W", "SW1": "Vol-", "SW2": "Play/Pause", "SW3": "Vol+", "SW4": "Back",
+          "BT1": "18650 3.7V 2600mAh", "SW6": "Power (slide)", "C1": "1000uF 10V",
+          "R1": "100k", "R2": "100k"}
+FLAGS = ["+5V", "GND", "+3V3"]      # PWR_FLAG on these nets (they come from modules)
+
+NOTES = [
+    ((20.32, 15.24), "Desk Speaker v0.2. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
+    ((20.32, 20.32), "Set the booster output to 5.0 V with a multimeter BEFORE connecting anything. BAT_N is not GND (protection IC between)."),
+    ((20.32, 25.4), "GPIO34/35 have no internal pull-up: the KY-040 board's own resistors do that job. Keys use INPUT_PULLUP."),
+    ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the booster and the laptop don't both feed +5V."),
+]
+
+# ---------------------------------------------------------------- build
+def main():
+    lib_text, pinmap = {}, {}
+    for name, m in MODULES.items():
+        lib_text["speaker:" + name], pinmap["speaker:" + name] = module_symbol(name, m)
+    for lib, name in [("Device", "Speaker"), ("Device", "Battery_Cell"), ("Device", "R"),
+                      ("Device", "C_Polarized"), ("Switch", "SW_Push"), ("Switch", "SW_SPST"),
+                      ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG")]:
+        lib_text[f"{lib}:{name}"], pinmap[f"{lib}:{name}"] = lib_symbol(lib, name)
+
+    items, pwr_n = [], [0]
+
+    def power_angle(net, d):
+        """Turn the power symbol so it points away from the part (no text on top of labels)."""
+        base = (0, 1) if net == "GND" else (0, -1)       # GND points down, supplies point up
+        for ang in (0, 90, 180, 270):                    # KiCad turns symbols counter-clockwise
+            bx, by = base
+            for _ in range(ang // 90):
+                bx, by = by, -bx                         # 90 deg CCW on a y-down sheet
+            if (bx, by) == d:
+                return ang
+        return 0
+
+    def power(net, x, y, angle=0):
+        pwr_n[0] += 1
+        ref = f"#PWR{pwr_n[0]:02d}" if net != "PWR_FLAG" else f"#FLG{pwr_n[0]:02d}"
+        lib = f"power:{net}"
+        items.append(placed(lib, ref, net, x, y, angle, hide_ref=True, power_dir=angle))
+
+    def placed(lib, ref, value, x, y, angle=0, hide_ref=False, power_dir=None):
+        pins = pinmap[lib]
+        pin_uuids = " ".join(f'(pin "{p[3]}" (uuid {uid()}))' for p in pins.values())
+        hr = " hide" if hide_ref else ""
+        vx, vy, vang, vjust = x, y + 3.81, 0, ""
+        if power_dir is not None:
+            # put the net name just past the tip of the power symbol, always readable (horizontal)
+            base = (0, 1) if value == "GND" else (0, -1)
+            bx, by = base
+            for _ in range(power_dir // 90):
+                bx, by = by, -bx
+            vx, vy = x + bx * 5.08, y + by * 5.08
+            vang = angle
+            vjust = {(-1, 0): " (justify left)", (1, 0): " (justify right)"}.get((bx, by), "")
+        return (f'(symbol (lib_id "{lib}") (at {x:.2f} {y:.2f} {angle}) (unit 1) (in_bom yes) (on_board yes) (dnp no)\n'
+                f'  (uuid {uid()})\n'
+                f'  (property "Reference" "{ref}" (at {x:.2f} {y - 3.81:.2f} 0) {fnt(hr)})\n'
+                f'  (property "Value" "{value}" (at {vx:.2f} {vy:.2f} {vang}) {fnt((" hide" if lib.startswith("speaker:") else "") + vjust)})\n'
+                f'  (property "Footprint" "" (at {x:.2f} {y:.2f} 0) {fnt(" hide")})\n'
+                f'  (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) {fnt(" hide")})\n'
+                f'  {pin_uuids}\n'
+                f'  (instances (project "speaker" (path "/{ROOT_UUID}" (reference "{ref}") (unit 1))))\n)')
+
+    for ref, lib, (X, Y), conns in PARTS:
+        pins = pinmap[lib]
+        m = MODULES.get(lib.split(":")[1])
+        value = m["value"] if m else VALUES.get(ref, lib.split(":")[1])
+        items.append(placed(lib, ref, value, X, Y))
+        for pname, (px, py, ang, num) in pins.items():
+            key = pname if lib.startswith("speaker:") else num
+            if key not in conns:
+                raise SystemExit(f"{ref}: pin {key} has no entry in PARTS")
+            target = conns[key]
+            sx, sy = X + px, Y - py                      # symbol y is up, sheet y is down
+            if target is None:
+                items.append(f'(no_connect (at {sx:.2f} {sy:.2f}) (uuid {uid()}))')
+                continue
+            # wire outward from the pin, 2 grid steps
+            d = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}[ang]
+            ex, ey = sx + d[0] * 2 * G, sy + d[1] * 2 * G
+            items.append(f'(wire (pts (xy {sx:.2f} {sy:.2f}) (xy {ex:.2f} {ey:.2f})) '
+                         f'(stroke (width 0) (type default)) (uuid {uid()}))')
+            if target.startswith("@"):
+                net = target[1:]
+                power(net, ex, ey, power_angle(net, d))
+            else:
+                langle, just = {(-1, 0): (180, "right"), (1, 0): (0, "left"),
+                                (0, 1): (270, "right"), (0, -1): (90, "left")}[d]
+                items.append(f'(label "{target}" (at {ex:.2f} {ey:.2f} {langle}) (fields_autoplaced) '
+                             f'{fnt(f" (justify {just} bottom)")} (uuid {uid()}))')
+
+    # PWR_FLAGs: each sits on its own short wire with the matching power symbol
+    for i, net in enumerate(FLAGS):
+        x, y = 345.44 + i * 15.24, 213.36
+        items.append(f'(wire (pts (xy {x:.2f} {y:.2f}) (xy {x:.2f} {y + 2 * G:.2f})) '
+                     f'(stroke (width 0) (type default)) (uuid {uid()}))')
+        power("PWR_FLAG", x, y, 0)
+        power(net, x, y + 2 * G, 0)
+
+    for (x, y), txt in NOTES:
+        items.append(f'(text "{txt}" (at {x:.2f} {y:.2f} 0) {fnt(" (justify left bottom)")} (uuid {uid()}))')
+
+    sch = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
+           f'(uuid {ROOT_UUID})\n(paper "A3")\n'
+           f'(title_block (title "Desk Speaker (portable-speaker)") (date "2026-12-24") (rev "0.2")\n'
+           f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, 4 keys, knob, 18650")\n'
+           f'  (comment 2 "Generated by hardware/kicad/make_schematic.py"))\n'
+           f'(lib_symbols\n' + "\n".join(lib_text.values()) + '\n)\n' +
+           "\n".join(items) +
+           f'\n(sheet_instances (path "/" (page "1")))\n)\n')
+    open(os.path.join(HERE, "speaker.kicad_sch"), "w").write(sch)
+
+    lib = '(kicad_symbol_lib (version 20220914) (generator make_schematic)\n'
+    for name, m in MODULES.items():
+        lib += module_symbol(name, m, libname="")[0] + "\n"
+    open(os.path.join(HERE, "speaker.kicad_sym"), "w").write(lib + ")\n")
+    open(os.path.join(HERE, "sym-lib-table"), "w").write(
+        '(sym_lib_table\n  (lib (name "speaker")(type "KiCad")(uri "${KIPRJMOD}/speaker.kicad_sym")(options "")(descr "Desk Speaker modules"))\n)\n')
+    pro = os.path.join(HERE, "speaker.kicad_pro")
+    if not os.path.exists(pro):
+        json.dump({"meta": {"filename": "speaker.kicad_pro", "version": 1}}, open(pro, "w"), indent=2)
+    print("wrote speaker.kicad_sch, speaker.kicad_sym, sym-lib-table, speaker.kicad_pro")
+
+if __name__ == "__main__":
+    main()
