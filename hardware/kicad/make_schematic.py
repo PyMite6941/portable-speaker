@@ -157,7 +157,7 @@ PARTS = [
     ("R2", "Device:R", (101.6, 274.32), {"1": "BATT_SENSE", "2": "@GND"}),
 ]
 VALUES = {"LS1": "52mm 4ohm 5W full range", "SW1": "Vol- (MX key)", "SW2": "Play/Pause (MX key)",
-          "SW3": "Vol+ (MX key)", "SW4": "Back (MX key, orange cap)", "J1": "To main board (11 wires)",
+          "SW3": "Vol+ (MX key)", "SW4": "Back (6x6 tact, orange cap)", "J1": "To main board (11 wires)",
           "R3": "330", "D1": "1N4148", "C2": "10uF", "LED1": "WS2812B under Vol-", "LED2": "WS2812B under Play",
           "LED3": "WS2812B under Vol+", "LED4": "WS2812B under Back",
           "BT1": "18650 3.7V 2600mAh", "SW6": "Power (slide)", "C1": "1000uF 10V",
@@ -170,7 +170,7 @@ TEXT_POS = {"J1": ((0, -17.78, ""), (0, -21.59, "")),
             **{f"LED{i}": ((7.62, -8.89, " (justify left)"), (0, 10.16, "")) for i in range(1, 5)}}
 
 # Dashed boxes that group parts: (x1, y1, x2, y2, title)
-BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 4 mechanical keys, knob, 4 key lights")]
+BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 3 mechanical keys, Back key, knob, 4 key lights")]
 
 NOTES = [
     ((20.32, 15.24), "Desk Speaker v0.3. Same label = same wire. Modules are breakout boards, pins named as printed on them."),

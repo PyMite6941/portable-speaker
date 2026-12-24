@@ -162,8 +162,6 @@ static void handleRoot() {
 static void handleMsg() {
   std::string text = arg("text");
   time_t now = time(nullptr);
-  size_t before = app.sched.messages.size() ? 1 : 0;
-  (void)before;
   sched::addMessage(app.sched, now, text);
   if (!sched::clean(text).empty()) {
     saveSchedule();

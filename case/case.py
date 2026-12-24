@@ -69,13 +69,19 @@ BACK_GAP = 0.6
 # Knob (KY-040) above-right of Back, like a little control deck
 ENC_HOLE_D, ENC_X, ENC_Y = 7.5, 32.0, -47.0
 KEY_GAP = 0.6
-SCREW_HOLE_D, SCREW_PILOT_D, BOSS_D = 3.4, 2.6, 7.0
+# How the case holds together (docs/ASSEMBLY.md):
+#   4 x M3 x 35 screws go up from under the base, through a post in the base, through the lid,
+#   into brass heat-set inserts in the body's corner posts. One set of screws clamps all 3 parts.
+SCREW_HOLE_D, SCREW_PILOT_D, BOSS_D = 3.4, 2.6, 8.0
+INSERT_D, INSERT_DEPTH = 4.0, 6.0      # hole for an M3 x 5 heat-set insert (outside ~4.6 mm, melts in)
+HEAD_D, HEAD_DEPTH = 6.5, 3.5          # recess under the base for the screw head
+FOOT_D, FOOT_DEPTH = 10.5, 1.0         # shallow round seats for 10 mm stick-on rubber feet
+LID_RIM_H, LID_RIM_T = 3.0, 1.2        # rim under the lid that drops inside the base walls (keeps it square)
 TACT_BODY = 6.0       # 6 x 6 mm tact switch body
 TACT_BODY_H = 3.5     # body height (the plunger sticks up above it)
 TACT_PLUNGER_D = 3.5  # round plunger (check yours)
 # Keypad perfboard: about 66 x 25 mm, x -40 to +26, y -64 to -39 (cut a 5 x 7 cm board), top face at
 # MX_BELOW below the lid's top. The 4 WS2812B LEDs sit on it just in front of each key.
-BASE_FRONT_BOSS_Y = -41.0             # front screw posts sit just in front of the body, clear of the knob board
 
 # ---------------- helpers ----------------
 def rrect(w, d, r):
@@ -91,8 +97,7 @@ def cyl(x, y, z0, h, d):
 # Where the body sits on the base: body back edge = base back edge
 BASE_CY = BODY_D / 2 - BASE_D / 2            # base centre y
 BODY_BOSS = [(sx * (BODY_W / 2 - WALL - 4), sy * (BODY_D / 2 - WALL - 4)) for sx in (-1, 1) for sy in (-1, 1)]
-BASE_BOSS = [(sx * (BASE_W / 2 - WALL - 4), y) for sx in (-1, 1)
-             for y in (BASE_FRONT_BOSS_Y, BASE_CY + BASE_D / 2 - WALL - 4)]
+BASE_BOSS = BODY_BOSS          # base posts sit right under the body posts: one long screw through both
 
 # ---------------- body ----------------
 def make_body():
@@ -138,7 +143,7 @@ def make_body():
 
     # screw bosses in the four corners (M3 screws come up through the lid)
     for x, y in BODY_BOSS:
-        body += (cyl(x, y, 0, 10, BOSS_D) ^ inside) - cyl(x, y, -1, 12, SCREW_PILOT_D)
+        body += (cyl(x, y, 0, 12, BOSS_D) ^ inside) - cyl(x, y, -1, INSERT_DEPTH + 1, INSERT_D)
     return body
 
 def grille_holes(z0, h):
@@ -168,7 +173,12 @@ def make_base():
     base -= box(SWITCH_X - SWITCH_W / 2, SWITCH_X + SWITCH_W / 2, back - WALL - 1, back + 1,
                 SWITCH_Z - SWITCH_H / 2, SWITCH_Z + SWITCH_H / 2)
     for x, y in BASE_BOSS:
-        base += (cyl(x, y, 0, BASE_H, BOSS_D) ^ inside) - cyl(x, y, FLOOR_T, BASE_H, SCREW_PILOT_D)
+        base += cyl(x, y, 0, BASE_H, BOSS_D) ^ inside
+        base -= cyl(x, y, -1, BASE_H + 2, SCREW_HOLE_D)          # screw passes straight through
+        base -= cyl(x, y, -1, HEAD_DEPTH + 1, HEAD_D)            # head sits flush under the base
+    for sx in (-1, 1):                                            # rubber feet seats
+        for y in (BASE_CY - BASE_D / 2 + 9, 20.0):                 # back pair clear of the screw heads
+            base -= cyl(sx * (BASE_W / 2 - 9), y, -1, FOOT_DEPTH + 1, FOOT_D)
     return base
 
 # ---------------- lid ----------------
@@ -182,8 +192,16 @@ def make_lid():
     # Back key: pill-shaped hole
     lid -= rrect(BACK_W + BACK_GAP, BACK_L + BACK_GAP, (BACK_W + BACK_GAP) / 2 - 0.01).extrude(LID_T + 2).translate((BACK_X, BACK_Y, -1))
     lid -= cyl(ENC_X, ENC_Y, -1, LID_T + 2, ENC_HOLE_D)
-    for x, y in BODY_BOSS + BASE_BOSS:
+    for x, y in BODY_BOSS:
         lid -= cyl(x, y, -1, LID_T + 2, SCREW_HOLE_D)
+    # rim that drops inside the base walls, so lid and base line up and can't slide
+    iw, idp = BASE_W - 2 * WALL - 0.6, BASE_D - 2 * WALL - 0.6
+    rr = BASE_R - WALL - 0.3
+    rim = rrect(iw, idp, rr) - rrect(iw - 2 * LID_RIM_T, idp - 2 * LID_RIM_T, rr - LID_RIM_T)
+    rim = rim.extrude(LID_RIM_H).translate((0, BASE_CY, -LID_RIM_H))
+    for x, y in BASE_BOSS:                                      # make room for the base's screw posts
+        rim -= cyl(x, y, -LID_RIM_H - 1, LID_RIM_H + 2, BOSS_D + 0.6)
+    lid += rim
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
@@ -223,7 +241,7 @@ def make_keycap_back():
 # ---------------- export ----------------
 def save(m, path):
     mesh = m.to_mesh()
-    tm = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts))
+    tm = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3], faces=np.asarray(mesh.tri_verts), process=False)
     tm.export(path)
     grams = abs(tm.volume) / 1000 * 1.24   # PLA ~1.24 g/cm3, walls are thin so near solid
     print(f"{os.path.basename(path):18s} watertight={tm.is_watertight}  size={np.round(tm.extents, 1)} mm  ~{grams:.0f} g")
