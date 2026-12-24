@@ -21,8 +21,8 @@ jobs:
           arduino-cli lib install --git-url https://github.com/pschatzmann/arduino-audio-tools.git https://github.com/pschatzmann/ESP32-A2DP.git
       - name: Compile (2.8" ILI9341 screen)
         run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app firmware/desk_speaker
-      - name: Compile (2.8" ST7789 screen)
-        run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app --build-property "compiler.cpp.extra_flags=-DSCREEN_ST7789" firmware/desk_speaker
+      - name: Compile (2.8" ST7789 screen, plug-in power)
+        run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app --build-property "compiler.cpp.extra_flags=-DSCREEN_ST7789 -DPOWER_DC" firmware/desk_speaker
 
   tests:
     runs-on: ubuntu-latest
@@ -52,6 +52,21 @@ jobs:
           name: case-stl
           path: case/stl/
 
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install reportlab pillow
+      - name: Build the PDF manual
+        run: python docs/manual/build_manual.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual
+          path: docs/DeskSpeaker_Manual.pdf
+
   schematic:
     runs-on: ubuntu-latest
     container:
@@ -59,14 +74,18 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
-      - name: Electrical rules check (ERC)
+      - name: Electrical rules check (ERC), battery version
         run: kicad-cli sch erc --severity-error --exit-code-violations -o erc.rpt hardware/kicad/speaker.kicad_sch || (cat erc.rpt; exit 1)
-      - name: Export PDF
-        run: kicad-cli sch export pdf -o speaker.pdf hardware/kicad/speaker.kicad_sch
+      - name: Electrical rules check (ERC), plug-in version
+        run: kicad-cli sch erc --severity-error --exit-code-violations -o erc_dc.rpt hardware/kicad/speaker_dc.kicad_sch || (cat erc_dc.rpt; exit 1)
+      - name: Export PDFs
+        run: |
+          kicad-cli sch export pdf -o speaker.pdf hardware/kicad/speaker.kicad_sch
+          kicad-cli sch export pdf -o speaker_dc.pdf hardware/kicad/speaker_dc.kicad_sch
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: schematic
           path: |
-            erc.rpt
-            speaker.pdf
+            erc*.rpt
+            speaker*.pdf

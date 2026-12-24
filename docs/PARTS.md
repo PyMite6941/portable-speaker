@@ -1,5 +1,8 @@
 # Parts list (aim: under ฿2,000 with good parts)
 
+This is the **battery version**. For the plug-in version (round DC jack, no battery), see `POWER_OPTIONS.md`:
+it swaps 5 parts and comes out about ฿100 cheaper.
+
 Prices were read from each shop's own page on 24 Dec 2026 unless the line says UNCHECKED.
 Check stock and the total with shipping before you pay. Nothing is ordered until you say so, and you place every order yourself.
 

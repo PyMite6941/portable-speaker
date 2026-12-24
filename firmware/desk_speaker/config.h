@@ -8,6 +8,14 @@
 #define SCREEN_ILI9341      // 2.8" red board from mcucity (the parts list default)
 // #define SCREEN_ST7789    // 2.8" ST7789 screens (Waveshare / IPS boards), see docs/SCREEN_OPTIONS.md
 
+// ---------- Which power version? ----------
+// Battery version (default): 18650 + USB-C charger + 5 V booster.
+// Plug-in version: round 5.5 x 2.1 mm DC jack, 9-12 V adapter, step-down to 5 V, no battery.
+// #define POWER_DC         // un-comment for the plug-in version
+#if !defined(POWER_DC)
+#define POWER_BATTERY
+#endif
+
 #define SCREEN_W 240
 #define SCREEN_H 320
 
@@ -49,7 +57,11 @@
 
 // ---------- Behaviour ----------
 #define DEFAULT_TZ      "ICT-7"   // Bangkok. POSIX TZ string, change on the web page
+#if defined(POWER_DC)
+#define VOLUME_MAX      127       // the 12 V adapter + 3 A step-down has power to spare
+#else
 #define VOLUME_MAX      110       // 0..127. A bit below max so the 5 W booster doesn't brown out
+#endif
 #define VOLUME_STEP     6
 #define SNOOZE_MINUTES  9
 #define RING_TIMEOUT_MS (5UL * 60UL * 1000UL)   // an alarm stops by itself after 5 minutes

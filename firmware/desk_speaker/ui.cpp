@@ -338,8 +338,13 @@ static void drawInfo() {
     y += 22;
   }
   if (app.extender) text("Extender: " + String(net::extenderClients()) + " devices", 18, 282, SMALL, TXT());
-  int mv = analogReadMilliVolts(PIN_BATT) * 2;
-  text("Battery " + String(mv / 1000.0f, 2) + " V", 222, 282, SMALL, TXT(), RIGHT);
+#if defined(POWER_BATTERY)
+  int mv = analogReadMilliVolts(PIN_BATT) * 2;           // 100k/100k divider halves the cell voltage
+  int pct = constrain(map(mv, 3300, 4150, 0, 100), 0, 100);
+  text("Battery " + String(pct) + "%", 222, 282, SMALL, pct < 15 ? bg::rgb(220, 60, 40) : TXT(), RIGHT);
+#else
+  text("Plug-in power", 222, 282, SMALL, TXT(), RIGHT);
+#endif
   pageDots();
 }
 

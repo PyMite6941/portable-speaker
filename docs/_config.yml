@@ -1,0 +1,12 @@
+# GitHub Pages settings for the docs website (Settings > Pages > Deploy from branch: main, folder /docs)
+title: Desk Speaker
+description: A DIY Bluetooth screen speaker you build and program yourself
+theme: jekyll-theme-minimal
+show_downloads: false
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: true
+exclude:
+  - manual/build_manual.py
