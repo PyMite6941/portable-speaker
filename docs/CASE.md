@@ -57,6 +57,14 @@ Measure these on your real parts first and change them in `case.py` before print
 
 Print a small test first: just the lid, to check key and knob holes, before printing the 125 g body.
 
+## Version 0.4 (fits the circuit boards)
+- Lid: square 13 mm hole for the EC11 knob body, 3 mm light holes behind each key, a 5.4 mm hole for the light
+  sensor, two keypad posts at x = -22 and 12.5 mm. No rim over the keypad board (the board runs wall to wall there).
+- Base: 4 posts for the main board (3 mm tall, for M2 screws), a 13.5 x 8 mm hole in the back for the ESP32's
+  USB-C, a bigger hole for the charger's USB-C so the cable's plug end fits in, and the slide switch moved to the
+  right side wall.
+- `check_fit.py` now also checks the boards and the big modules against the case.
+
 ## Version 0.3 (this update)
 - **Mechanical keys**: 3 MX-style switches clip into 14 x 14 mm holes. The lid is thinned to 1.5 mm from below around
   them (the switch clips need a 1.5 mm plate). Keycaps (`keycap.stl`) have a + shaped hole for the switch stem.

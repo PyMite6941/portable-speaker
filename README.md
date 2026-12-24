@@ -24,6 +24,9 @@ Details and controls: `docs/FEATURES.md`.
 | `docs/POWER_OPTIONS.md` | Battery or plug-in: ratings, scores, plug-in parts and wiring |
 | `docs/PARTS.md` | Parts list with Thai shop links and prices |
 | `docs/WIRING.md` | Pin table, power chain, keypad cable |
+| `docs/PCB.md` | The two circuit boards: what is on them, soldering order, how the router program works |
+| `docs/ORDER_PCBWAY.md` | How to order the boards (and, if you want, the printed case) from PCBWay, with the quote |
+| `hardware/pcb/` | Board files (KiCad), Gerber zips for the factory, and the Python that designs and routes them |
 | `docs/SCREEN_OPTIONS.md` | Which screen is nicest and why |
 | `docs/SOUND.md` | Speaker box, passive radiator, how the bass/treble maths works |
 | `docs/STYLE.md` | House colours for screen, case and web page |
@@ -45,7 +48,7 @@ Details and controls: `docs/FEATURES.md`.
 
 ## Hardware in one line
 ESP32-WROOM-32 (classic Bluetooth audio) → I2S → equalizer in code → MAX98357A → 52 mm driver + passive radiator
-in a sealed 330 ml box. 2.8" SPI screen, keypad board (3 MX switches, Back, KY-040 knob, 4 WS2812B lights),
+in a sealed 330 ml box. 2.8" SPI screen, keypad board (3 MX switches, Back, EC11 knob, 4 WS2812B lights, light sensor),
 18650 cell with a USB-C charger + 5 V booster.
 
 ![Schematic](hardware/schematic.png)

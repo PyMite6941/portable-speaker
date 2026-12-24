@@ -144,10 +144,12 @@ PARTS = [
     ("R4", "Device:R", (45.72, 149.86), {"1": "TFT_PWM", "2": "TFT_LED"}),
     ("R6", "Device:R_Photo", (147.32, 137.16), {"1": "@+3V3", "2": "LIGHT"}),
     ("R5", "Device:R", (147.32, 172.72), {"1": "LIGHT", "2": "@GND"}),
+    ("R9", "Device:R", (127.0, 137.16), {"1": "I2C_SDA", "2": "@+3V3"}),
+    ("R10", "Device:R", (127.0, 172.72), {"1": "I2C_SCL", "2": "@+3V3"}),
     # ---------- keypad board (perfboard under the lid, 11-wire cable to the main board) ----------
-    ("J1", "Connector_Generic:Conn_01x11", (248.92, 157.48), {
+    ("J1", "Connector_Generic:Conn_01x12", (248.92, 157.48), {
         "1": "@GND", "2": "@+3V3", "3": "@+5V", "4": "KEY_VOLDOWN", "5": "KEY_PLAY", "6": "KEY_VOLUP",
-        "7": "KEY_BACK", "8": "ENC_CLK", "9": "ENC_DT", "10": "ENC_SW", "11": "KEY_LED"}),
+        "7": "KEY_BACK", "8": "ENC_CLK", "9": "ENC_DT", "10": "ENC_SW", "11": "KEY_LED", "12": "LIGHT"}),
     ("R3", "Device:R", (337.82, 132.08), {"1": "KEY_LED", "2": "LED_DIN1"}),
     ("D1", "Device:D", (363.22, 132.08), {"1": "LED_VDD", "2": "@+5V"}),
     ("C2", "Device:C", (388.62, 132.08), {"1": "LED_VDD", "2": "@GND"}),
@@ -155,8 +157,10 @@ PARTS = [
     ("LED2", "LED:WS2812B", (330.2, 213.36), {"1": "LED_VDD", "2": "LED_DIN3", "3": "@GND", "4": "LED_DIN2"}),
     ("LED3", "LED:WS2812B", (378.46, 175.26), {"1": "LED_VDD", "2": "LED_DIN4", "3": "@GND", "4": "LED_DIN3"}),
     ("LED4", "LED:WS2812B", (378.46, 213.36), {"1": "LED_VDD", "2": NC, "3": "@GND", "4": "LED_DIN4"}),
-    ("SW5", "speaker:KY040_encoder", (299.72, 134.62), {
-        "CLK": "ENC_CLK", "DT": "ENC_DT", "SW": "ENC_SW", "+": "@+3V3", "GND": "@GND"}),
+    ("ENC1", "Device:RotaryEncoder_Switch", (309.88, 134.62), {
+        "A": "ENC_CLK", "B": "ENC_DT", "C": "@GND", "S1": "ENC_SW", "S2": "@GND"}),
+    ("R7", "Device:R", (266.7, 137.16), {"1": "ENC_CLK", "2": "@+3V3"}),
+    ("R8", "Device:R", (279.4, 137.16), {"1": "ENC_DT", "2": "@+3V3"}),
     ("SW1", "Switch:SW_Push", (276.86, 175.26), {"1": "KEY_VOLDOWN", "2": "@GND"}),
     ("SW2", "Switch:SW_Push", (276.86, 193.04), {"1": "KEY_PLAY", "2": "@GND"}),
     ("SW3", "Switch:SW_Push", (276.86, 210.82), {"1": "KEY_VOLUP", "2": "@GND"}),
@@ -184,7 +188,7 @@ DC_VALUES = {"J2": "DC jack 9-12V", "F1": "PTC 1.1A",
              "D2": "SS34 (3 A, 40 V)", "C3": "100uF 25V", "SW6": "Power (slide)"}
 
 VALUES = {"LS1": "52mm 4ohm 5W full range", "SW1": "Vol- (MX key)", "SW2": "Play/Pause (MX key)",
-          "SW3": "Vol+ (MX key)", "SW4": "Back (6x6 tact, orange cap)", "J1": "To main board (11 wires)",
+          "SW3": "Vol+ (MX key)", "SW4": "Back (6x6 tact, orange cap)", "J1": "Cable to main board (2x6, 12 wires)", "ENC1": "EC11 knob", "R7": "10k", "R8": "10k", "R9": "4k7", "R10": "4k7",
           "R3": "330", "D1": "1N4148", "C2": "10uF", "LED1": "WS2812B under Vol-", "LED2": "WS2812B under Play",
           "LED3": "WS2812B under Vol+", "LED4": "WS2812B under Back",
           "BT1": "18650 3.7V 2600mAh", "SW6": "Power (slide)", "C1": "1000uF 10V",
@@ -197,7 +201,7 @@ TEXT_POS = {"J1": ((0, -17.78, ""), (0, -21.59, "")),
             **{f"LED{i}": ((7.62, -8.89, " (justify left)"), (0, 10.16, "")) for i in range(1, 5)}}
 
 # Dashed boxes that group parts: (x1, y1, x2, y2, title)
-BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 3 mechanical keys, Back key, knob, 4 key lights")]
+BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD (hardware/pcb): 3 MX keys, Back key, EC11 knob, 4 key lights. R5 + R6 also sit on it")]
 
 DC_NOTES = [
     ((20.32, 15.24), "Desk Speaker v0.4, PLUG-IN version. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
@@ -212,7 +216,7 @@ DC_NOTES = [
 NOTES = [
     ((20.32, 15.24), "Desk Speaker v0.4. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
     ((20.32, 20.32), "Set the booster output to 5.0 V with a multimeter BEFORE connecting anything. BAT_N is not GND (protection IC between)."),
-    ((20.32, 25.4), "GPIO34/35 have no internal pull-up: the KY-040 board's own resistors do that job. Keys use INPUT_PULLUP."),
+    ((20.32, 25.4), "GPIO34/35 have no internal pull-up: R7/R8 on the keypad board do that job. R9/R10 pull up the clock chip's I2C wires. Keys use INPUT_PULLUP."),
     ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the booster and the laptop don't both feed +5V."),
     ((20.32, 35.56), "Key lights: D1 drops LED_VDD to about 4.3 V, so the ESP32's 3.3 V data counts as a clear 'high' for the WS2812B."),
     ((20.32, 40.64), "R3 sits next to LED1 on the keypad board (it calms the data line). U2 SD and GAIN left open: mono mix, 9 dB gain."),
@@ -236,7 +240,7 @@ def main(variant="battery"):
     for lib, name in [("Device", "Speaker"), ("Device", "Battery_Cell"), ("Device", "R"),
                       ("Device", "C_Polarized"), ("Switch", "SW_Push"), ("Switch", "SW_SPST"),
                       ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG"),
-                      ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x11"),
+                      ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x12"), ("Device", "RotaryEncoder_Switch"),
                       ("Connector", "Barrel_Jack"), ("Device", "Polyfuse"), ("Device", "D_Schottky"),
                       ("Device", "R_Photo")]:
         lib_text[f"{lib}:{name}"], pinmap[f"{lib}:{name}"] = lib_symbol(lib, name)

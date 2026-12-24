@@ -1,5 +1,5 @@
 """
-Desk Speaker case, version 0.3 (NOT test-printed yet).
+Desk Speaker case, version 0.4 (NOT test-printed yet). Made to fit the two circuit boards in hardware/pcb/.
 
 Run:  python3 case.py      -> writes the STL files into case/stl/
 Needs: pip install manifold3d trimesh numpy
@@ -51,8 +51,17 @@ RADIATOR_W, RADIATOR_H, RADIATOR_CENTER_Z = 38.0, 58.0, 52.0   # set to your pas
 # Base tray
 BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
 FLOOR_T = 2.5
-USB_W, USB_H, USB_X, USB_Z = 10.0, 4.5, -15.0, 10.0
-SWITCH_W, SWITCH_H, SWITCH_X, SWITCH_Z = 9.0, 4.5, 15.0, 10.0
+# Charger board's USB-C (battery version). Big enough for the cable's plastic plug end to go in, so the plug reaches the port.
+USB_W, USB_H, USB_X, USB_Z = 13.0, 7.5, -15.0, 6.5
+DC_JACK_Z = 12.0
+# ESP32's own USB-C (for uploading new firmware), lined up with the DevKitC on the main board's sockets
+ESP_USB_W, ESP_USB_H, ESP_USB_X, ESP_USB_Z = 13.5, 8.0, 10.55, 18.8
+# Power switch now in the RIGHT side wall (the main board fills the back)
+SWITCH_W, SWITCH_H, SWITCH_Y, SWITCH_Z = 9.0, 4.5, 6.0, 12.0
+# Main board: sits on 5 short posts on the floor (M2 x 6 self-tapping screws). Same points as hardware/pcb/make_boards.py
+MAIN_POSTS = [(10.5, 31.5), (28.5, 22.0), (-1.0, -54.0), (36.0, -53.0)]
+MAIN_POST_H, MAIN_POST_D, MAIN_POST_PILOT = 3.0, 5.0, 1.8
+MAIN_BOARD_Z = FLOOR_T + MAIN_POST_H          # underside of the main board
 DC_JACK_HOLE_D = 8.2   # plug-in version: round hole for a panel DC-022B jack (thread ~8 mm, check yours), where USB-C was
 
 # Lid / controls
@@ -60,16 +69,23 @@ LID_T = 3.0
 # Mechanical keys (MX-style switches, e.g. Gateron/Outemu): they clip into a 14 x 14 mm hole
 # in a 1.5 mm plate. The lid is 3 mm, so it is thinned to 1.5 mm from below around the keys.
 MX_HOLE, MX_PLATE_T = 14.0, 1.5
-MX_BELOW = 5.0                     # switch body below the plate's top face, down to the perfboard
+MX_BELOW = 5.0                     # switch body below the plate's top face, down to the keypad board
 KEY_CAP, KEY_PITCH = 17.0, 18.0
 KEY_X = [-31.0, -13.0, 5.0]        # Vol-, Play, Vol+
 CONTROLS_Y = -52.0
 # Back key: small orange pill on a 6 x 6 mm tact switch with a tall plunger (9.5 mm total height)
-BACK_W, BACK_L, BACK_X, BACK_Y = 9.0, 13.0, 21.0, -57.0
+BACK_W, BACK_L, BACK_X, BACK_Y = 9.0, 13.0, 18.5, -57.0
 BACK_TACT_H = 9.5                  # board to top of plunger
 BACK_GAP = 0.6
-# Knob (KY-040) above-right of Back, like a little control deck
-ENC_HOLE_D, ENC_X, ENC_Y = 7.5, 32.0, -47.0
+# Knob: a bare EC11 encoder soldered on the keypad board. Its 12 x 12 mm body pokes 1.5 mm up through a square hole,
+# the knob cap covers it.
+ENC_HOLE, ENC_X, ENC_Y = 13.0, 32.0, -48.0
+# Key lights shine up through small holes behind each key; the light sensor looks up through its own hole
+LED_HOLES = [(-31.0, -42.5), (-13.0, -42.5), (5.0, -42.5), (18.5, -45.5)]
+LED_HOLE_D = 3.0
+LDR_X, LDR_Y, LDR_HOLE_D = -37.5, -41.2, 5.4
+# Keypad board (hardware/pcb): 80 x 26 mm, x -40..40, y -64..-38, top face MX_BELOW under the lid's top
+KEYPAD_POSTS = [(-22.0, -42.5), (12.5, -42.5)]
 KEY_GAP = 0.6
 # How the case holds together (docs/ASSEMBLY.md):
 #   4 x M3 x 35 screws go up from under the base, through a post in the base, through the lid,
@@ -82,8 +98,6 @@ LID_RIM_H, LID_RIM_T = 3.0, 1.2        # rim under the lid that drops inside the
 TACT_BODY = 6.0       # 6 x 6 mm tact switch body
 TACT_BODY_H = 3.5     # body height (the plunger sticks up above it)
 TACT_PLUNGER_D = 3.5  # round plunger (check yours)
-# Keypad perfboard: about 66 x 25 mm, x -40 to +26, y -64 to -39 (cut a 5 x 7 cm board), top face at
-# MX_BELOW below the lid's top. The 4 WS2812B LEDs sit on it just in front of each key.
 
 # ---------------- helpers ----------------
 def rrect(w, d, r):
@@ -95,6 +109,12 @@ def box(x0, x1, y0, y1, z0, z1):
 
 def cyl(x, y, z0, h, d):
     return Manifold.cylinder(h, d / 2, quality=SEG).translate((x, y, z0))
+
+def slot_y(x, wall_y, z, w, h):
+    """Rounded opening through the back wall (y = wall_y outside face), centred at x, z."""
+    r = min(w, h) / 2 - 0.01
+    s = rrect(w, h, r).extrude(WALL + 2)          # in x/y, extruded along z
+    return s.rotate((90, 0, 0)).translate((x, wall_y + 1, z))
 
 # Where the body sits on the base: body back edge = base back edge
 BASE_CY = BODY_D / 2 - BASE_D / 2            # base centre y
@@ -172,11 +192,15 @@ def make_base(power="battery"):
     inside = cavity.translate((0, BASE_CY, 0))
     back = BASE_CY + BASE_D / 2
     if power == "dc":     # round DC jack instead of the USB-C charge port
-        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, USB_Z))
+        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, DC_JACK_Z))
     else:
-        base -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, back - WALL - 1, back + 1, USB_Z - USB_H / 2, USB_Z + USB_H / 2)
-    base -= box(SWITCH_X - SWITCH_W / 2, SWITCH_X + SWITCH_W / 2, back - WALL - 1, back + 1,
+        base -= slot_y(USB_X, back, USB_Z, USB_W, USB_H)
+    base -= slot_y(ESP_USB_X, back, ESP_USB_Z, ESP_USB_W, ESP_USB_H)       # ESP32's USB-C, for firmware updates
+    right = BASE_W / 2
+    base -= box(right - WALL - 1, right + 1, SWITCH_Y - SWITCH_W / 2, SWITCH_Y + SWITCH_W / 2,
                 SWITCH_Z - SWITCH_H / 2, SWITCH_Z + SWITCH_H / 2)
+    for x, y in MAIN_POSTS:                                       # posts the main board screws onto
+        base += cyl(x, y, FLOOR_T - 0.5, MAIN_POST_H + 0.5, MAIN_POST_D) - cyl(x, y, FLOOR_T - 0.6, MAIN_POST_H + 1, MAIN_POST_PILOT)
     for x, y in BASE_BOSS:
         base += cyl(x, y, 0, BASE_H, BOSS_D) ^ inside
         base -= cyl(x, y, -1, BASE_H + 2, SCREW_HOLE_D)          # screw passes straight through
@@ -196,7 +220,10 @@ def make_lid():
         lid -= box(x - MX_HOLE / 2, x + MX_HOLE / 2, CONTROLS_Y - MX_HOLE / 2, CONTROLS_Y + MX_HOLE / 2, -1, LID_T + 1)
     # Back key: pill-shaped hole
     lid -= rrect(BACK_W + BACK_GAP, BACK_L + BACK_GAP, (BACK_W + BACK_GAP) / 2 - 0.01).extrude(LID_T + 2).translate((BACK_X, BACK_Y, -1))
-    lid -= cyl(ENC_X, ENC_Y, -1, LID_T + 2, ENC_HOLE_D)
+    lid -= box(ENC_X - ENC_HOLE / 2, ENC_X + ENC_HOLE / 2, ENC_Y - ENC_HOLE / 2, ENC_Y + ENC_HOLE / 2, -1, LID_T + 1)
+    for x, y in LED_HOLES:
+        lid -= cyl(x, y, -1, LID_T + 2, LED_HOLE_D)
+    lid -= cyl(LDR_X, LDR_Y, -1, LID_T + 2, LDR_HOLE_D)
     for x, y in BODY_BOSS:
         lid -= cyl(x, y, -1, LID_T + 2, SCREW_HOLE_D)
     # rim that drops inside the base walls, so lid and base line up and can't slide
@@ -206,16 +233,16 @@ def make_lid():
     rim = rim.extrude(LID_RIM_H).translate((0, BASE_CY, -LID_RIM_H))
     for x, y in BASE_BOSS:                                      # make room for the base's screw posts
         rim -= cyl(x, y, -LID_RIM_H - 1, LID_RIM_H + 2, BOSS_D + 0.6)
+    rim -= box(-BASE_W, BASE_W, -BASE_D, -37.5, -LID_RIM_H - 1, 1)  # no rim over the keypad board (it runs wall to wall)
     lid += rim
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
-    # Supports under the lid that hold the keypad perfboard: its top face sits MX_BELOW under the lid's top.
+    # Two posts under the lid hold the keypad board (M2 x 6 screws from below). Its top face sits MX_BELOW under
+    # the lid's top, which is what MX switches need. The switches clip into the lid too, so it is a firm sandwich.
     drop = MX_BELOW - LID_T
-    for x in (-27.0, 10.0):
-        y = -41.5
-        lid += cyl(x, y, -drop, drop, 5) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
-    lid += box(-34.0, 12.0, -64.0, -62.5, -drop, 0)       # front rib (stops short of the Back key)
+    for x, y in KEYPAD_POSTS:
+        lid += cyl(x, y, -drop, drop, 4) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
     return lid
 
 # ---------------- keycaps ----------------
@@ -232,7 +259,7 @@ def make_keycap(size=KEY_CAP):
 
 def make_keycap_back():
     """Orange pill for the Back key. A flange under the lid keeps it from falling out."""
-    board_top = LID_T - MX_BELOW                     # perfboard top, in lid coordinates
+    board_top = LID_T - MX_BELOW                     # keypad board top, in lid coordinates
     plunger_top = board_top + BACK_TACT_H
     z0 = -1.2                                        # flange sits just under the lid
     z1 = plunger_top + 1.5                           # cap top
