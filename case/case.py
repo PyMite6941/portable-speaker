@@ -58,6 +58,9 @@ ENC_HOLE_D, ENC_X = 7.5, 30.0
 CONTROLS_Y = -52.0
 SCREW_HOLE_D, SCREW_PILOT_D, BOSS_D = 3.4, 2.6, 7.0
 TACT_HEAD_D = 7.2     # round head of the 12 x 12 tact switch (check yours)
+TACT_BODY_H = 3.5     # height of the switch body above its perfboard (check yours)
+# Key perfboard: about 54 x 22 mm, from x -38 to +16 and y -63.5 to -41.5 (cut a 5x7 cm board to size)
+BASE_FRONT_BOSS_Y = -41.0             # front screw posts sit just in front of the body, clear of the knob board
 
 # ---------------- helpers ----------------
 def rrect(w, d, r):
@@ -73,7 +76,8 @@ def cyl(x, y, z0, h, d):
 # Where the body sits on the base: body back edge = base back edge
 BASE_CY = BODY_D / 2 - BASE_D / 2            # base centre y
 BODY_BOSS = [(sx * (BODY_W / 2 - WALL - 4), sy * (BODY_D / 2 - WALL - 4)) for sx in (-1, 1) for sy in (-1, 1)]
-BASE_BOSS = [(sx * (BASE_W / 2 - WALL - 4), BASE_CY + sy * (BASE_D / 2 - WALL - 4)) for sx in (-1, 1) for sy in (-1, 1)]
+BASE_BOSS = [(sx * (BASE_W / 2 - WALL - 4), y) for sx in (-1, 1)
+             for y in (BASE_FRONT_BOSS_Y, BASE_CY + BASE_D / 2 - WALL - 4)]
 
 # ---------------- body ----------------
 def make_body():
@@ -154,6 +158,14 @@ def make_lid():
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
+    # Supports under the lid that hold the key perfboard at the right height:
+    # keycap flange (1.2) + switch body (TACT_BODY_H) between the lid and the board.
+    # Two screw posts behind the keys + one rib in front (no room for front posts).
+    drop = 1.2 + TACT_BODY_H
+    for x in (-27.0, 10.0):
+        y = -41.5
+        lid += cyl(x, y, -drop, drop, 5) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
+    lid += box(-34.0, 16.0, -64.0, -62.5, -drop, 0)
     return lid
 
 # ---------------- keycaps (put in from below, the flange stops them) ----------------
