@@ -47,4 +47,12 @@ Measure these on your real parts first and change them in `case.py` before print
 4. KY-040 board size: check it clears the base's corner screw post at the front right.
 5. 18650 holder length (the base inside is 81 mm wide).
 
+## Inside the lid (v0.2)
+- Two M2 screw posts behind the keys and a rib in front hold a small perfboard (about 54 x 22 mm, cut from a 5 x 7 cm board)
+  with the 4 tact switches. The posts set the gap so a keycap flange (1.2 mm) + switch body (`TACT_BODY_H`, 3.5 mm) fit
+  between the lid and the board. Measure your switches and change `TACT_BODY_H` if needed.
+- The knob board (KY-040) bolts to the lid with the nut on its shaft through the 7.5 mm hole.
+- The two front screw posts of the base moved back to y = -41 mm so they don't hit the knob board.
+- After changing any size, run `python3 case/check_fit.py`. It fails if parts overlap when stacked together.
+
 Print a small test first: just the lid, to check key and knob holes, before printing the 125 g body.

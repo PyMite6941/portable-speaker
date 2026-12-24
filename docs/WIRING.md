@@ -1,6 +1,8 @@
 # Wiring plan
 
-The drawing of all of this is in `hardware/schematic.png`.
+The full schematic is `hardware/kicad/speaker.kicad_sch` (open in KiCad 7 or newer; a PDF is next to it,
+and a picture is `hardware/schematic.png`). Wires with the same label are connected.
+The pin numbers in the schematic follow the Espressif DevKitC layout: go by the pin NAMES printed on your board.
 
 Same idea as your ESP32-C3 power chain, just with a booster in the middle:
 
