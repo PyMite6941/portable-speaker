@@ -19,6 +19,8 @@ void loadAll() {
   app.bass = prefs.getInt("bass", 2);
   app.treble = prefs.getInt("treble", 0);
   app.keyLights = prefs.getBool("lights", true);
+  app.brightness = prefs.getInt("bright", 0);
+  app.webPin = prefs.getString("pin", "");
   prefs.end();
   sched::parse(std::string(text.c_str()), app.sched);
   if (app.theme < 0 || app.theme >= bg::THEME_COUNT) app.theme = bg::STUDIO;
@@ -43,5 +45,7 @@ void saveSettings() {
   prefs.putInt("bass", app.bass);
   prefs.putInt("treble", app.treble);
   prefs.putBool("lights", app.keyLights);
+  prefs.putInt("bright", app.brightness);
+  prefs.putString("pin", app.webPin);
   prefs.end();
 }
