@@ -3,6 +3,7 @@
 #include "AudioTools.h"
 #include "BluetoothA2DPSink.h"
 #include "eq.h"
+#include "esp_gap_bt_api.h"
 
 namespace audio {
 
@@ -176,6 +177,26 @@ void changeVolume(int delta) {
 
 void setBassTreble(int bassDb, int trebleDb) { eqOut.request(bassDb, trebleDb); }
 
+// ---------- pairing lock ----------
+static uint32_t pairingUntil = 0;
+static uint32_t lastScanModeMs = 0;
+static bool wasConnected = false;
+
+void startPairing() { pairingUntil = millis() + PAIRING_MINUTES * 60000UL; lastScanModeMs = 0; }
+bool pairing() { return pairingUntil && (int32_t)(pairingUntil - millis()) > 0; }
+uint32_t pairingLeftMs() { return pairing() ? pairingUntil - millis() : 0; }
+
+static void applyScanMode() {
+  // Every few seconds, tell the Bluetooth radio whether strangers may see it.
+  // "Connectable" stays on so phones paired before can always reconnect.
+  bool connected = snapshot().connected;
+  if (connected && !wasConnected && pairing()) pairingUntil = 0;   // a phone paired: hide again
+  wasConnected = connected;
+  bool firstTime = esp_bt_gap_get_bond_device_num() == 0;          // never paired: stay findable
+  esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE,
+                           (pairing() || firstTime) && !connected ? ESP_BT_GENERAL_DISCOVERABLE : ESP_BT_NON_DISCOVERABLE);
+}
+
 // ---------- tones ----------
 // We write our own samples into the same I2S pipe while the phone's music is paused.
 static Tone tone = TONE_NONE;
@@ -192,6 +213,7 @@ void stopTone() { tone = TONE_NONE; }
 bool toneActive() { return tone != TONE_NONE; }
 
 void loop() {
+  if (millis() - lastScanModeMs > 3000) { lastScanModeMs = millis(); applyScanMode(); }
   if (tone == TONE_NONE) return;
   uint32_t t = millis() - toneStartMs;
   float freq = 0;

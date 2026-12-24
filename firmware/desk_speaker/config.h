@@ -45,6 +45,14 @@
 #define KEY_LED_COUNT  4
 #define KEY_LED_BRIGHT 40    // 0..255. Low = soft glow and long battery life
 
+// ---------- Clock chip (DS3231) and later the touch chip share one I2C bus ----------
+#define PIN_I2C_SDA 21
+#define PIN_I2C_SCL 15
+
+// ---------- Screen brightness and light sensor ----------
+#define PIN_TFT_LED 2      // PWM to the screen's LED pin through 100 ohm (GPIO 2 is low at boot: screen dark until ready)
+#define PIN_LIGHT   39     // LDR to 3.3 V, 10k to GND. Input-only pin, ADC1 (works with Wi-Fi on)
+
 // ---------- Battery sense (100k / 100k divider) ----------
 #define PIN_BATT 36
 
@@ -66,3 +74,5 @@
 #define SNOOZE_MINUTES  9
 #define RING_TIMEOUT_MS (5UL * 60UL * 1000UL)   // an alarm stops by itself after 5 minutes
 #define LONG_PRESS_MS   600
+#define PAIRING_MINUTES 2         // new phones can find the speaker for this long after you turn pairing on
+#define PIN_TRIES       5         // wrong web PINs before a 1-minute lock

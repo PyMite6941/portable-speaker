@@ -19,6 +19,8 @@ struct AppState {
   int bass = 2;                   // -6..+6 dB (a little extra bass suits a small speaker)
   int treble = 0;                 // -6..+6 dB
   bool keyLights = true;          // glow under the keys
+  int brightness = 0;             // 0 = auto (light sensor), else 10..100 percent
+  String webPin = "";             // 4-8 digits; empty = no PIN on the phone page
 
   // what the screen shows right now
   Page page = PAGE_HOME;
