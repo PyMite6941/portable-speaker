@@ -1,0 +1,50 @@
+# Case idea (3D print)
+
+Original shape, not a copy: a small upright "terminal" with a slanted control deck.
+
+```
+        top: round-hole speaker grille (driver fires up)
+     ________________________
+    |  ____________________  |
+    | |                    | |   upper body: 70 W x 100 H x 72 D mm
+    | |   2.8" screen      | |   screen in portrait, 4 mm bezel
+    | |   (240 x 320)      | |
+    | |                    | |   back: passive radiator window
+    | |____________________| |   (radiator faces back, not the side)
+    |________________________|
+   /  [ - ] [ > ] [ + ]  (O) \    deck: 82 W x 32 D, slanted 15 degrees
+  /_________________[back]___\    base: 82 W x 30 H x 80 D, USB-C charge port + switch at the back
+```
+
+Approximate outside size: 82 W x 130 H x 80 D mm (bigger than the store one, because our screen board is 86 x 50 mm
+and the 18650 is 65 mm long). Estimate, not measured on real parts yet.
+
+## Inside
+- Upper back: a SEALED speaker box (about 150-250 ml of air) holding the 40 mm driver (top) and the passive radiator (back).
+  The radiator only adds bass if this box is airtight: seal the joins with hot glue or foam tape, and pass wires through a glued hole.
+- Upper front: screen board on 4 screw posts (M2.5), behind a window.
+- Base: 18650 holder lying flat, charger/booster board with its USB-C port in a back cut-out, slide switch next to it,
+  ESP32 + amp on a perfboard.
+- Deck: the 4 tact switches on a small perfboard; printed keycaps (14 x 14 mm, any shape you like) sit on top.
+  The KY-040 knob pokes through a 7 mm hole on the right.
+
+## Print notes
+- Print in 3 parts: upper body, base, deck plate. Joined with M3 screws into heat-set inserts or printed bosses.
+- PLA, 3 walls, 15% infill. About 150-200 g total (estimate).
+- Walls of the speaker box at least 2.5 mm, so the plastic does not buzz.
+
+## The 3D model (version 0.1, not test-printed)
+- `case/case.py` builds every part from the sizes at the top of the file. Change a number, run
+  `python3 case/case.py`, and new STL files appear in `case/stl/`.
+- `case/preview.py` draws `case/preview.png` (rough picture, the shading is not perfect).
+- Parts: `body.stl`, `base.stl`, `lid.stl`, `keycap.stl` (print 3), `keycap_back.stl` (print 1, orange looks good).
+- Model weight is about 220 g of plastic if solid; with normal infill expect a bit less.
+
+Measure these on your real parts first and change them in `case.py` before printing:
+1. Screen board size, glass + PCB thickness (`SCREEN_STACK`), and where the visible area sits on the board.
+2. Passive radiator size (`RADIATOR_W`, `RADIATOR_H`). The model guesses 38 x 58 mm.
+3. Tact switch head size (`TACT_HEAD_D`) and how tall the switches stand, so the keycaps poke out the right amount.
+4. KY-040 board size: check it clears the base's corner screw post at the front right.
+5. 18650 holder length (the base inside is 81 mm wide).
+
+Print a small test first: just the lid, to check key and knob holes, before printing the 125 g body.
