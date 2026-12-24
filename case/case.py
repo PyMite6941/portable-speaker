@@ -11,6 +11,7 @@ y = depth (negative = front), z = height (up).
 Parts:
   body.stl        upper shell: screen window, sealed speaker box, top grille, radiator window
   base.stl        bottom tray: battery, boards, USB-C and switch holes in the back
+  base_dc.stl     same tray for the plug-in version: round DC jack hole instead of USB-C
   lid.stl         key deck between base and body: 3 mechanical-key holes, Back key, knob, screw holes
   grille.stl      thin grey cover glued into the recess on top (holes line up with the body's holes)
   keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
@@ -52,6 +53,7 @@ BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
 FLOOR_T = 2.5
 USB_W, USB_H, USB_X, USB_Z = 10.0, 4.5, -15.0, 10.0
 SWITCH_W, SWITCH_H, SWITCH_X, SWITCH_Z = 9.0, 4.5, 15.0, 10.0
+DC_JACK_HOLE_D = 8.2   # plug-in version: round hole for a panel DC-022B jack (thread ~8 mm, check yours), where USB-C was
 
 # Lid / controls
 LID_T = 3.0
@@ -163,13 +165,16 @@ def make_grille():
     return plate - grille_holes(-1, GRILLE_T + 2)
 
 # ---------------- base ----------------
-def make_base():
+def make_base(power="battery"):
     outer = rrect(BASE_W, BASE_D, BASE_R).extrude(BASE_H)
     cavity = rrect(BASE_W - 2 * WALL, BASE_D - 2 * WALL, BASE_R - WALL).extrude(BASE_H).translate((0, 0, FLOOR_T))
     base = (outer - cavity).translate((0, BASE_CY, 0))
     inside = cavity.translate((0, BASE_CY, 0))
     back = BASE_CY + BASE_D / 2
-    base -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, back - WALL - 1, back + 1, USB_Z - USB_H / 2, USB_Z + USB_H / 2)
+    if power == "dc":     # round DC jack instead of the USB-C charge port
+        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, USB_Z))
+    else:
+        base -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, back - WALL - 1, back + 1, USB_Z - USB_H / 2, USB_Z + USB_H / 2)
     base -= box(SWITCH_X - SWITCH_W / 2, SWITCH_X + SWITCH_W / 2, back - WALL - 1, back + 1,
                 SWITCH_Z - SWITCH_H / 2, SWITCH_Z + SWITCH_H / 2)
     for x, y in BASE_BOSS:
@@ -253,6 +258,7 @@ if __name__ == "__main__":
     total = 0
     total += save(make_body(), os.path.join(out, "body.stl"))
     total += save(make_base(), os.path.join(out, "base.stl"))
+    save(make_base("dc"), os.path.join(out, "base_dc.stl"))          # plug-in version: print this one instead
     total += save(make_lid(), os.path.join(out, "lid.stl"))
     total += save(make_grille(), os.path.join(out, "grille.stl"))
     total += 3 * save(make_keycap(), os.path.join(out, "keycap.stl"))

@@ -13,7 +13,7 @@ arrive, expect some fixing. The alarm and bass/treble maths are tested on a comp
 | Events | Coming events with "in 3 days" countdowns, plus reminders | turn = choose, press = mark reminder done |
 | Messages | Notes you typed on the phone web page (newest first). Opening the page marks them read | |
 | Backgrounds | 7 themes drawn by maths: **Studio** (white/orange/grey, default), Sunset, Night sky, Retro grid, Ocean, Paper, Aurora | turn = change, press = keep |
-| Info | Bluetooth status, Wi-Fi status, the web page address, extender devices, battery voltage | |
+| Info | Bluetooth status, Wi-Fi status, the web page address, extender devices, battery % (or "Plug-in power") | |
 
 ## Keys
 | Key | Press | Hold |

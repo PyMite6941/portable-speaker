@@ -1,5 +1,8 @@
 # Wiring plan
 
+This page is the **battery version**. The plug-in version only changes the power chain: see `POWER_OPTIONS.md`
+and `hardware/kicad/speaker_dc.kicad_sch`. Everything from the 5V rail onwards is the same.
+
 The full schematic is `hardware/kicad/speaker.kicad_sch` (open in KiCad 7 or newer; a PDF is next to it,
 and a picture is `hardware/schematic.png`). Wires with the same label are connected.
 The pin numbers in the schematic follow the Espressif DevKitC layout: go by the pin NAMES printed on your board.

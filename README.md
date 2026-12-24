@@ -1,8 +1,13 @@
 # portable-speaker
 
 A DIY Bluetooth speaker with a 2.8" colour screen, three mechanical keys with lights, a metal knob and an orange
-Back key, in a white, grey and orange case you print yourself. Built from Thai shop parts for about ฿1,600
-(cheaper screen) to about ฿2,000 (capacitive glass screen). Prices read 24 Dec 2026, some are estimates: see `docs/PARTS.md`.
+Back key, in a white, grey and orange case you print yourself. Two versions: **battery** (18650, USB-C charging) or
+**plug-in** (round 9-12 V DC jack). Built from Thai shop parts for about ฿1,500-1,920 (plug-in) or ฿1,600-2,020
+(battery), depending on the screen. Prices read 24 Dec 2026, some are estimates: see `docs/PARTS.md` and
+`docs/POWER_OPTIONS.md`.
+
+**Manual:** [docs/DeskSpeaker_Manual.pdf](docs/DeskSpeaker_Manual.pdf) (build, use, safety; rebuild with
+`python3 docs/manual/build_manual.py`). The `docs/` folder is also a GitHub Pages website.
 It is an original design inspired by retro desk speakers; most features come from software.
 
 ![Case preview](case/preview.png)
@@ -15,6 +20,8 @@ Details and controls: `docs/FEATURES.md`.
 ## What's in here
 | Folder / file | What |
 |---|---|
+| `docs/DeskSpeaker_Manual.pdf` | The printable manual (source: `docs/manual/MANUAL.md`) |
+| `docs/POWER_OPTIONS.md` | Battery or plug-in: ratings, scores, plug-in parts and wiring |
 | `docs/PARTS.md` | Parts list with Thai shop links and prices |
 | `docs/WIRING.md` | Pin table, power chain, keypad cable |
 | `docs/SCREEN_OPTIONS.md` | Which screen is nicest and why |
@@ -24,8 +31,8 @@ Details and controls: `docs/FEATURES.md`.
 | `docs/FEATURES.md` | Every page, key and the phone web page |
 | `docs/CASE.md` | Case idea and what to measure before printing |
 | `docs/BUILD_PLAN.md` | Build stages and features to write yourself |
-| `hardware/kicad/` | KiCad 7+ schematic with the keypad board. Rebuild: `python3 hardware/kicad/make_schematic.py` |
-| `hardware/schematic.png` | Picture of the schematic |
+| `hardware/kicad/` | KiCad 7+ schematics: `speaker.kicad_sch` (battery) and `speaker_dc.kicad_sch` (plug-in). Rebuild both: `python3 hardware/kicad/make_schematic.py` |
+| `hardware/schematic.png`, `schematic_dc.png` | Pictures of the two schematics |
 | `case/` | Parametric case (`case.py`), fit check, colour preview, STL files in `case/stl/` |
 | `firmware/desk_speaker/` | Firmware, one file per job (Arduino IDE or PlatformIO) |
 | `firmware/tests/` | Computer tests for the alarm logic and the bass/treble maths |

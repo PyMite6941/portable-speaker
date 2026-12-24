@@ -2,7 +2,8 @@
 Builds the KiCad 7 schematic for the Desk Speaker.
 
 Run:   python3 make_schematic.py
-Makes: speaker.kicad_sch   (open it in KiCad 7 or newer)
+Makes: speaker.kicad_sch      battery version (open it in KiCad 7 or newer)
+       speaker_dc.kicad_sch   plug-in version (round DC jack, no battery)
        speaker.kicad_sym   (the custom module symbols, so you can reuse them)
        speaker.kicad_pro, sym-lib-table
 
@@ -51,6 +52,9 @@ MODULES = {
     "KY040_encoder": dict(
         ref="SW", value="KY-040 rotary encoder", width=15.24,
         left=["CLK", "DT", "SW", "+", "GND"], right=[]),
+    "Buck_module": dict(
+        ref="U", value="MP1584 step-down (set to 5.1 V)", width=17.78,
+        left=["IN+", "IN-"], right=["OUT+", "OUT-"]),
     "Charger_Boost_module": dict(
         ref="U", value="TP4056 charger + 5V boost (USB-C)", width=17.78,
         left=["B+", "B-"], right=["OUT+", "OUT-"]),
@@ -156,6 +160,20 @@ PARTS = [
     ("R1", "Device:R", (101.6, 228.6), {"1": "BAT_P", "2": "BATT_SENSE"}),
     ("R2", "Device:R", (101.6, 274.32), {"1": "BATT_SENSE", "2": "@GND"}),
 ]
+# ---------- plug-in version: these replace the battery parts ----------
+BATTERY_ONLY = {"BT1", "U3", "R1", "R2", "SW6"}
+DC_PARTS = [
+    ("J2", "Connector:Barrel_Jack", (45.72, 205.74), {"1": "VIN_RAW", "2": "@GND"}),
+    ("F1", "Device:Polyfuse", (73.66, 205.74), {"1": "VIN_RAW", "2": "VIN_FUSED"}),
+    ("D2", "Device:D_Schottky", (73.66, 236.22), {"1": "VIN_PROT", "2": "VIN_FUSED"}),
+    ("C3", "Device:C_Polarized", (73.66, 264.16), {"1": "VIN_PROT", "2": "@GND"}),
+    ("U4", "speaker:Buck_module", (111.76, 205.74), {
+        "IN+": "VIN_PROT", "IN-": "@GND", "OUT+": "VBUCK", "OUT-": "@GND"}),
+    ("SW6", "Switch:SW_SPST", (152.4, 203.2), {"1": "VBUCK", "2": "@+5V"}),
+]
+DC_VALUES = {"J2": "DC jack 9-12V", "F1": "PTC 1.1A",
+             "D2": "SS34 (3 A, 40 V)", "C3": "100uF 25V", "SW6": "Power (slide)"}
+
 VALUES = {"LS1": "52mm 4ohm 5W full range", "SW1": "Vol- (MX key)", "SW2": "Play/Pause (MX key)",
           "SW3": "Vol+ (MX key)", "SW4": "Back (6x6 tact, orange cap)", "J1": "To main board (11 wires)",
           "R3": "330", "D1": "1N4148", "C2": "10uF", "LED1": "WS2812B under Vol-", "LED2": "WS2812B under Play",
@@ -172,6 +190,15 @@ TEXT_POS = {"J1": ((0, -17.78, ""), (0, -21.59, "")),
 # Dashed boxes that group parts: (x1, y1, x2, y2, title)
 BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 3 mechanical keys, Back key, knob, 4 key lights")]
 
+DC_NOTES = [
+    ((20.32, 15.24), "Desk Speaker v0.3, PLUG-IN version. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
+    ((20.32, 20.32), "Input rating: 9-12 V DC, 1 A, centre positive, 5.5 x 2.1 mm plug. Set the step-down to 5.1 V with a multimeter BEFORE connecting anything."),
+    ((20.32, 25.4), "F1 opens if something shorts (it resets when cool). D2 blocks a wrong-way adapter. The step-down takes up to 28 V, so a 12 V or 19 V plug can't hurt the ESP32."),
+    ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the step-down and the laptop don't both feed +5V."),
+    ((20.32, 35.56), "Key lights: D1 drops LED_VDD to about 4.3 V, so the ESP32's 3.3 V data counts as a clear 'high' for the WS2812B."),
+    ((20.32, 40.64), "R3 sits next to LED1 on the keypad board (it calms the data line). U2 SD and GAIN left open: mono mix, 9 dB gain. IO36 unused (no battery)."),
+]
+
 NOTES = [
     ((20.32, 15.24), "Desk Speaker v0.3. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
     ((20.32, 20.32), "Set the booster output to 5.0 V with a multimeter BEFORE connecting anything. BAT_N is not GND (protection IC between)."),
@@ -182,14 +209,24 @@ NOTES = [
 ]
 
 # ---------------------------------------------------------------- build
-def main():
+def main(variant="battery"):
+    global _n
+    _n = 0                                         # same numbering for every file
+    dc = variant == "dc"
+    parts = [p for p in PARTS if not (dc and p[0] in BATTERY_ONLY)] + (DC_PARTS if dc else [])
+    if dc:                                         # no battery to measure
+        ref, lib, pos, conns = parts[0]
+        parts[0] = (ref, lib, pos, dict(conns, IO36_VP=NC))
+    values = dict(VALUES, **DC_VALUES) if dc else VALUES
+    notes = DC_NOTES if dc else NOTES
     lib_text, pinmap = {}, {}
     for name, m in MODULES.items():
         lib_text["speaker:" + name], pinmap["speaker:" + name] = module_symbol(name, m)
     for lib, name in [("Device", "Speaker"), ("Device", "Battery_Cell"), ("Device", "R"),
                       ("Device", "C_Polarized"), ("Switch", "SW_Push"), ("Switch", "SW_SPST"),
                       ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG"),
-                      ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x11")]:
+                      ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x11"),
+                      ("Connector", "Barrel_Jack"), ("Device", "Polyfuse"), ("Device", "D_Schottky")]:
         lib_text[f"{lib}:{name}"], pinmap[f"{lib}:{name}"] = lib_symbol(lib, name)
 
     items, pwr_n = [], [0]
@@ -238,10 +275,10 @@ def main():
                 f'  {pin_uuids}\n'
                 f'  (instances (project "speaker" (path "/{ROOT_UUID}" (reference "{ref}") (unit 1))))\n)')
 
-    for ref, lib, (X, Y), conns in PARTS:
+    for ref, lib, (X, Y), conns in parts:
         pins = pinmap[lib]
         m = MODULES.get(lib.split(":")[1])
-        value = m["value"] if m else VALUES.get(ref, lib.split(":")[1])
+        value = m["value"] if m else values.get(ref, lib.split(":")[1])
         items.append(placed(lib, ref, value, X, Y))
         for pname, (px, py, ang, num) in pins.items():
             key = pname if lib.startswith("speaker:") else num
@@ -284,18 +321,19 @@ def main():
         items.append(f'(text "{title}" (at {x1 + 2.54:.2f} {y1 + 3.81:.2f} 0) '
                      f'(effects (font (size 2 2) bold) (justify left bottom)) (uuid {uid()}))')
 
-    for (x, y), txt in NOTES:
+    for (x, y), txt in notes:
         items.append(f'(text "{txt}" (at {x:.2f} {y:.2f} 0) {fnt(" (justify left bottom)")} (uuid {uid()}))')
 
     sch = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'(uuid {ROOT_UUID})\n(paper "A3")\n'
-           f'(title_block (title "Desk Speaker (portable-speaker)") (date "2026-12-24") (rev "0.3")\n'
-           f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, keypad board with lights, 52mm driver, 18650")\n'
+           f'(title_block (title "Desk Speaker (portable-speaker), {"plug-in" if dc else "battery"} version") (date "2026-12-24") (rev "0.3")\n'
+           f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, keypad board with lights, 52mm driver, {"9-12 V DC jack" if dc else "18650"}")\n'
            f'  (comment 2 "Generated by hardware/kicad/make_schematic.py"))\n'
            f'(lib_symbols\n' + "\n".join(lib_text.values()) + '\n)\n' +
            "\n".join(items) +
            f'\n(sheet_instances (path "/" (page "1")))\n)\n')
-    open(os.path.join(HERE, "speaker.kicad_sch"), "w").write(sch)
+    outname = "speaker_dc.kicad_sch" if dc else "speaker.kicad_sch"
+    open(os.path.join(HERE, outname), "w").write(sch)
 
     lib = '(kicad_symbol_lib (version 20220914) (generator make_schematic)\n'
     for name, m in MODULES.items():
@@ -306,7 +344,8 @@ def main():
     pro = os.path.join(HERE, "speaker.kicad_pro")
     if not os.path.exists(pro):
         json.dump({"meta": {"filename": "speaker.kicad_pro", "version": 1}}, open(pro, "w"), indent=2)
-    print("wrote speaker.kicad_sch, speaker.kicad_sym, sym-lib-table, speaker.kicad_pro")
+    print(f"wrote {outname}, speaker.kicad_sym, sym-lib-table, speaker.kicad_pro")
 
 if __name__ == "__main__":
-    main()
+    main("battery")
+    main("dc")

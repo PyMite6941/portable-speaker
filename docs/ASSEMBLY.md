@@ -83,6 +83,13 @@ the body, and the M3 screws will cut their own thread into the plastic (fine for
    from underneath into the inserts. Tighten until snug: over-tightening cracks PLA.
 10. Rubber feet in the 4 round seats under the base.
 
+## Plug-in version differences
+- Print `base_dc.stl` instead of `base.stl`. The DC jack screws into the round hole in the back (8.2 mm; check your
+  jack's thread and change `DC_JACK_HOLE_D` in `case.py` if needed).
+- Power board: step-down set to **5.1 V** before connecting anything, plus the fuse, diode and 100 uF capacitor
+  (`POWER_OPTIONS.md`). No battery holder, so the middle of the base is free: give the step-down some air there.
+- In `config.h`, un-comment `#define POWER_DC`.
+
 ## 7. Battery safety (please read)
 A lithium cell stores a lot of energy. These rules keep it boring:
 - **Buy a genuine cell from a real shop** (for example the Panasonic NCR18650B protected cell, ฿200 at mcucity,
