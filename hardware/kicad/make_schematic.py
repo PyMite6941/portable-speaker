@@ -52,6 +52,9 @@ MODULES = {
     "KY040_encoder": dict(
         ref="SW", value="KY-040 rotary encoder", width=15.24,
         left=["CLK", "DT", "SW", "+", "GND"], right=[]),
+    "DS3231_module": dict(
+        ref="U", value="DS3231 clock module (coin cell)", width=15.24,
+        left=["VCC", "GND", "SDA", "SCL"], right=[]),
     "Buck_module": dict(
         ref="U", value="MP1584 step-down (set to 5.1 V)", width=17.78,
         left=["IN+", "IN-"], right=["OUT+", "OUT-"]),
@@ -119,22 +122,28 @@ def lib_symbol(lib, name):
 NC = None
 PARTS = [
     ("U1", "speaker:ESP32_DevKitC_38", (180.34, 101.6), {
-        "3V3": "@+3V3", "EN": NC, "IO36_VP": "BATT_SENSE", "IO39_VN": NC, "IO34": "ENC_CLK",
+        "3V3": "@+3V3", "EN": NC, "IO36_VP": "BATT_SENSE", "IO39_VN": "LIGHT", "IO34": "ENC_CLK",
         "IO35": "ENC_DT", "IO32": "KEY_VOLDOWN", "IO33": "KEY_PLAY", "IO25": "I2S_LRC",
         "IO26": "I2S_BCLK", "IO27": "KEY_VOLUP", "IO14": "KEY_BACK", "IO12": NC, "GND": "@GND",
         "IO13": "ENC_SW", "SD2": NC, "SD3": NC, "CMD": NC, "5V": "@+5V",
-        "GND#20": "@GND", "IO23": "SPI_MOSI", "IO22": "I2S_DIN", "TX0": NC, "RX0": NC, "IO21": NC,
+        "GND#20": "@GND", "IO23": "SPI_MOSI", "IO22": "I2S_DIN", "TX0": NC, "RX0": NC, "IO21": "I2C_SDA",
         "GND#26": "@GND", "IO19": "SPI_MISO", "IO18": "SPI_SCK", "IO5": "TFT_CS", "IO17": "TFT_RST",
-        "IO16": "TFT_DC", "IO4": "KEY_LED", "IO0": NC, "IO2": NC, "IO15": NC, "SD1": NC, "SD0": NC, "CLK": NC}),
+        "IO16": "TFT_DC", "IO4": "KEY_LED", "IO0": NC, "IO2": "TFT_PWM", "IO15": "I2C_SCL", "SD1": NC, "SD0": NC, "CLK": NC}),
     ("DS1", "speaker:TFT_ILI9341_2.8", (73.66, 81.28), {
         "VCC": "@+5V", "GND": "@GND", "CS": "TFT_CS", "RESET": "TFT_RST", "DC": "TFT_DC",
-        "SDI_MOSI": "SPI_MOSI", "SCK": "SPI_SCK", "LED": "@+3V3", "SDO_MISO": "SPI_MISO",
+        "SDI_MOSI": "SPI_MOSI", "SCK": "SPI_SCK", "LED": "TFT_LED", "SDO_MISO": "SPI_MISO",
         "T_CLK": NC, "T_CS": NC, "T_DIN": NC, "T_DO": NC, "T_IRQ": NC,
         "SD_CS": NC, "SD_MOSI": NC, "SD_MISO": NC, "SD_SCK": NC}),
     ("U2", "speaker:MAX98357A_module", (299.72, 66.04), {
         "LRC": "I2S_LRC", "BCLK": "I2S_BCLK", "DIN": "I2S_DIN", "GAIN": NC, "SD": NC,
         "GND": "@GND", "VIN": "@+5V", "SPK+": "SPK_P", "SPK-": "SPK_N"}),
     ("LS1", "Device:Speaker", (347.98, 63.5), {"1": "SPK_P", "2": "SPK_N"}),
+    # ---------- clock chip, screen brightness, light sensor ----------
+    ("U5", "speaker:DS3231_module", (106.68, 149.86), {
+        "VCC": "@+3V3", "GND": "@GND", "SDA": "I2C_SDA", "SCL": "I2C_SCL"}),
+    ("R4", "Device:R", (45.72, 149.86), {"1": "TFT_PWM", "2": "TFT_LED"}),
+    ("R6", "Device:R_Photo", (147.32, 137.16), {"1": "@+3V3", "2": "LIGHT"}),
+    ("R5", "Device:R", (147.32, 172.72), {"1": "LIGHT", "2": "@GND"}),
     # ---------- keypad board (perfboard under the lid, 11-wire cable to the main board) ----------
     ("J1", "Connector_Generic:Conn_01x11", (248.92, 157.48), {
         "1": "@GND", "2": "@+3V3", "3": "@+5V", "4": "KEY_VOLDOWN", "5": "KEY_PLAY", "6": "KEY_VOLUP",
@@ -179,7 +188,7 @@ VALUES = {"LS1": "52mm 4ohm 5W full range", "SW1": "Vol- (MX key)", "SW2": "Play
           "R3": "330", "D1": "1N4148", "C2": "10uF", "LED1": "WS2812B under Vol-", "LED2": "WS2812B under Play",
           "LED3": "WS2812B under Vol+", "LED4": "WS2812B under Back",
           "BT1": "18650 3.7V 2600mAh", "SW6": "Power (slide)", "C1": "1000uF 10V",
-          "R1": "100k", "R2": "100k"}
+          "R1": "100k", "R2": "100k", "R4": "100", "R5": "10k", "R6": "LDR GL5528"}
 FLAGS = ["+5V", "GND", "+3V3", "LED_VDD"]   # PWR_FLAG on these nets (they come from modules or a diode)
 POWER_NETS = {"+5V", "GND", "+3V3"}          # nets drawn with KiCad power symbols; others get a label
 
@@ -191,21 +200,23 @@ TEXT_POS = {"J1": ((0, -17.78, ""), (0, -21.59, "")),
 BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 3 mechanical keys, Back key, knob, 4 key lights")]
 
 DC_NOTES = [
-    ((20.32, 15.24), "Desk Speaker v0.3, PLUG-IN version. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
+    ((20.32, 15.24), "Desk Speaker v0.4, PLUG-IN version. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
     ((20.32, 20.32), "Input rating: 9-12 V DC, 1 A, centre positive, 5.5 x 2.1 mm plug. Set the step-down to 5.1 V with a multimeter BEFORE connecting anything."),
     ((20.32, 25.4), "F1 opens if something shorts (it resets when cool). D2 blocks a wrong-way adapter. The step-down takes up to 28 V, so a 12 V or 19 V plug can't hurt the ESP32."),
     ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the step-down and the laptop don't both feed +5V."),
     ((20.32, 35.56), "Key lights: D1 drops LED_VDD to about 4.3 V, so the ESP32's 3.3 V data counts as a clear 'high' for the WS2812B."),
     ((20.32, 40.64), "R3 sits next to LED1 on the keypad board (it calms the data line). U2 SD and GAIN left open: mono mix, 9 dB gain. IO36 unused (no battery)."),
+    ((20.32, 45.72), "U5 keeps the time with its coin cell (no Wi-Fi needed for alarms). R4: screen brightness by PWM on GPIO 2. R6 + R5: light sensor for auto brightness."),
 ]
 
 NOTES = [
-    ((20.32, 15.24), "Desk Speaker v0.3. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
+    ((20.32, 15.24), "Desk Speaker v0.4. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
     ((20.32, 20.32), "Set the booster output to 5.0 V with a multimeter BEFORE connecting anything. BAT_N is not GND (protection IC between)."),
     ((20.32, 25.4), "GPIO34/35 have no internal pull-up: the KY-040 board's own resistors do that job. Keys use INPUT_PULLUP."),
     ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the booster and the laptop don't both feed +5V."),
     ((20.32, 35.56), "Key lights: D1 drops LED_VDD to about 4.3 V, so the ESP32's 3.3 V data counts as a clear 'high' for the WS2812B."),
     ((20.32, 40.64), "R3 sits next to LED1 on the keypad board (it calms the data line). U2 SD and GAIN left open: mono mix, 9 dB gain."),
+    ((20.32, 45.72), "U5 keeps the time with its coin cell (no Wi-Fi needed for alarms). R4: screen brightness by PWM on GPIO 2. R6 + R5: light sensor for auto brightness."),
 ]
 
 # ---------------------------------------------------------------- build
@@ -226,7 +237,8 @@ def main(variant="battery"):
                       ("Device", "C_Polarized"), ("Switch", "SW_Push"), ("Switch", "SW_SPST"),
                       ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG"),
                       ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x11"),
-                      ("Connector", "Barrel_Jack"), ("Device", "Polyfuse"), ("Device", "D_Schottky")]:
+                      ("Connector", "Barrel_Jack"), ("Device", "Polyfuse"), ("Device", "D_Schottky"),
+                      ("Device", "R_Photo")]:
         lib_text[f"{lib}:{name}"], pinmap[f"{lib}:{name}"] = lib_symbol(lib, name)
 
     items, pwr_n = [], [0]
@@ -326,7 +338,7 @@ def main(variant="battery"):
 
     sch = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'(uuid {ROOT_UUID})\n(paper "A3")\n'
-           f'(title_block (title "Desk Speaker (portable-speaker), {"plug-in" if dc else "battery"} version") (date "2026-12-24") (rev "0.3")\n'
+           f'(title_block (title "Desk Speaker (portable-speaker), {"plug-in" if dc else "battery"} version") (date "2026-12-24") (rev "0.4")\n'
            f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, keypad board with lights, 52mm driver, {"9-12 V DC jack" if dc else "18650"}")\n'
            f'  (comment 2 "Generated by hardware/kicad/make_schematic.py"))\n'
            f'(lib_symbols\n' + "\n".join(lib_text.values()) + '\n)\n' +
