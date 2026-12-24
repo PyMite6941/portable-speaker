@@ -84,9 +84,9 @@ static String mmss(uint32_t ms) {
   return String(s / 60) + ":" + two(s % 60);
 }
 
-static void progressBar(int x, int y, int w, int h, int value, int max) {
-  tft.fillRoundRect(x, y, w, h, h / 2, bg::rgb(90, 90, 90));
-  int fill = max > 0 ? (int)((int64_t)w * value / max) : 0;
+static void progressBar(int x, int y, int w, int h, int value, int maxValue) {
+  tft.fillRoundRect(x, y, w, h, h / 2, bg::isLight(app.theme) ? bg::rgb(214, 211, 206) : bg::rgb(90, 90, 90));
+  int fill = maxValue > 0 ? (int)((int64_t)w * value / maxValue) : 0;
   if (fill > 0) tft.fillRoundRect(x, y, max(fill, h), h, h / 2, ACC());
 }
 

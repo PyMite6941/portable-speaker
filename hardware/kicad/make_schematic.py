@@ -121,7 +121,7 @@ PARTS = [
         "IO13": "ENC_SW", "SD2": NC, "SD3": NC, "CMD": NC, "5V": "@+5V",
         "GND#20": "@GND", "IO23": "SPI_MOSI", "IO22": "I2S_DIN", "TX0": NC, "RX0": NC, "IO21": NC,
         "GND#26": "@GND", "IO19": "SPI_MISO", "IO18": "SPI_SCK", "IO5": "TFT_CS", "IO17": "TFT_RST",
-        "IO16": "TFT_DC", "IO4": NC, "IO0": NC, "IO2": NC, "IO15": NC, "SD1": NC, "SD0": NC, "CLK": NC}),
+        "IO16": "TFT_DC", "IO4": "KEY_LED", "IO0": NC, "IO2": NC, "IO15": NC, "SD1": NC, "SD0": NC, "CLK": NC}),
     ("DS1", "speaker:TFT_ILI9341_2.8", (73.66, 81.28), {
         "VCC": "@+5V", "GND": "@GND", "CS": "TFT_CS", "RESET": "TFT_RST", "DC": "TFT_DC",
         "SDI_MOSI": "SPI_MOSI", "SCK": "SPI_SCK", "LED": "@+3V3", "SDO_MISO": "SPI_MISO",
@@ -131,6 +131,17 @@ PARTS = [
         "LRC": "I2S_LRC", "BCLK": "I2S_BCLK", "DIN": "I2S_DIN", "GAIN": NC, "SD": NC,
         "GND": "@GND", "VIN": "@+5V", "SPK+": "SPK_P", "SPK-": "SPK_N"}),
     ("LS1", "Device:Speaker", (347.98, 63.5), {"1": "SPK_P", "2": "SPK_N"}),
+    # ---------- keypad board (perfboard under the lid, 11-wire cable to the main board) ----------
+    ("J1", "Connector_Generic:Conn_01x11", (248.92, 157.48), {
+        "1": "@GND", "2": "@+3V3", "3": "@+5V", "4": "KEY_VOLDOWN", "5": "KEY_PLAY", "6": "KEY_VOLUP",
+        "7": "KEY_BACK", "8": "ENC_CLK", "9": "ENC_DT", "10": "ENC_SW", "11": "KEY_LED"}),
+    ("R3", "Device:R", (337.82, 132.08), {"1": "KEY_LED", "2": "LED_DIN1"}),
+    ("D1", "Device:D", (363.22, 132.08), {"1": "LED_VDD", "2": "@+5V"}),
+    ("C2", "Device:C", (388.62, 132.08), {"1": "LED_VDD", "2": "@GND"}),
+    ("LED1", "LED:WS2812B", (330.2, 175.26), {"1": "LED_VDD", "2": "LED_DIN2", "3": "@GND", "4": "LED_DIN1"}),
+    ("LED2", "LED:WS2812B", (330.2, 213.36), {"1": "LED_VDD", "2": "LED_DIN3", "3": "@GND", "4": "LED_DIN2"}),
+    ("LED3", "LED:WS2812B", (378.46, 175.26), {"1": "LED_VDD", "2": "LED_DIN4", "3": "@GND", "4": "LED_DIN3"}),
+    ("LED4", "LED:WS2812B", (378.46, 213.36), {"1": "LED_VDD", "2": NC, "3": "@GND", "4": "LED_DIN4"}),
     ("SW5", "speaker:KY040_encoder", (299.72, 134.62), {
         "CLK": "ENC_CLK", "DT": "ENC_DT", "SW": "ENC_SW", "+": "@+3V3", "GND": "@GND"}),
     ("SW1", "Switch:SW_Push", (276.86, 175.26), {"1": "KEY_VOLDOWN", "2": "@GND"}),
@@ -145,16 +156,29 @@ PARTS = [
     ("R1", "Device:R", (101.6, 228.6), {"1": "BAT_P", "2": "BATT_SENSE"}),
     ("R2", "Device:R", (101.6, 274.32), {"1": "BATT_SENSE", "2": "@GND"}),
 ]
-VALUES = {"LS1": "40mm 4ohm 3W", "SW1": "Vol-", "SW2": "Play/Pause", "SW3": "Vol+", "SW4": "Back",
+VALUES = {"LS1": "52mm 4ohm 5W full range", "SW1": "Vol- (MX key)", "SW2": "Play/Pause (MX key)",
+          "SW3": "Vol+ (MX key)", "SW4": "Back (MX key, orange cap)", "J1": "To main board (11 wires)",
+          "R3": "330", "D1": "1N4148", "C2": "10uF", "LED1": "WS2812B under Vol-", "LED2": "WS2812B under Play",
+          "LED3": "WS2812B under Vol+", "LED4": "WS2812B under Back",
           "BT1": "18650 3.7V 2600mAh", "SW6": "Power (slide)", "C1": "1000uF 10V",
           "R1": "100k", "R2": "100k"}
-FLAGS = ["+5V", "GND", "+3V3"]      # PWR_FLAG on these nets (they come from modules)
+FLAGS = ["+5V", "GND", "+3V3", "LED_VDD"]   # PWR_FLAG on these nets (they come from modules or a diode)
+POWER_NETS = {"+5V", "GND", "+3V3"}          # nets drawn with KiCad power symbols; others get a label
+
+# Where to put the reference and value text of tall parts: ref -> ((dx, dy, justify), (dx, dy, justify))
+TEXT_POS = {"J1": ((0, -17.78, ""), (0, -21.59, "")),
+            **{f"LED{i}": ((7.62, -8.89, " (justify left)"), (0, 10.16, "")) for i in range(1, 5)}}
+
+# Dashed boxes that group parts: (x1, y1, x2, y2, title)
+BOXES = [(223.52, 116.84, 411.48, 243.84, "KEYPAD BOARD: 4 mechanical keys, knob, 4 key lights")]
 
 NOTES = [
-    ((20.32, 15.24), "Desk Speaker v0.2. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
+    ((20.32, 15.24), "Desk Speaker v0.3. Same label = same wire. Modules are breakout boards, pins named as printed on them."),
     ((20.32, 20.32), "Set the booster output to 5.0 V with a multimeter BEFORE connecting anything. BAT_N is not GND (protection IC between)."),
     ((20.32, 25.4), "GPIO34/35 have no internal pull-up: the KY-040 board's own resistors do that job. Keys use INPUT_PULLUP."),
     ((20.32, 30.48), "Turn SW6 off before plugging USB into the ESP32 board, so the booster and the laptop don't both feed +5V."),
+    ((20.32, 35.56), "Key lights: D1 drops LED_VDD to about 4.3 V, so the ESP32's 3.3 V data counts as a clear 'high' for the WS2812B."),
+    ((20.32, 40.64), "R3 sits next to LED1 on the keypad board (it calms the data line). U2 SD and GAIN left open: mono mix, 9 dB gain."),
 ]
 
 # ---------------------------------------------------------------- build
@@ -164,7 +188,8 @@ def main():
         lib_text["speaker:" + name], pinmap["speaker:" + name] = module_symbol(name, m)
     for lib, name in [("Device", "Speaker"), ("Device", "Battery_Cell"), ("Device", "R"),
                       ("Device", "C_Polarized"), ("Switch", "SW_Push"), ("Switch", "SW_SPST"),
-                      ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG")]:
+                      ("power", "GND"), ("power", "+5V"), ("power", "+3V3"), ("power", "PWR_FLAG"),
+                      ("Device", "D"), ("Device", "C"), ("LED", "WS2812B"), ("Connector_Generic", "Conn_01x11")]:
         lib_text[f"{lib}:{name}"], pinmap[f"{lib}:{name}"] = lib_symbol(lib, name)
 
     items, pwr_n = [], [0]
@@ -191,6 +216,10 @@ def main():
         pin_uuids = " ".join(f'(pin "{p[3]}" (uuid {uid()}))' for p in pins.values())
         hr = " hide" if hide_ref else ""
         vx, vy, vang, vjust = x, y + 3.81, 0, ""
+        rx, ry, rjust = x, y - 3.81, ""
+        if ref in TEXT_POS:
+            (rdx, rdy, rjust), (vdx, vdy, vjust) = TEXT_POS[ref]
+            rx, ry, vx, vy = x + rdx, y + rdy, x + vdx, y + vdy
         if power_dir is not None:
             # put the net name just past the tip of the power symbol, always readable (horizontal)
             base = (0, 1) if value == "GND" else (0, -1)
@@ -202,7 +231,7 @@ def main():
             vjust = {(-1, 0): " (justify left)", (1, 0): " (justify right)"}.get((bx, by), "")
         return (f'(symbol (lib_id "{lib}") (at {x:.2f} {y:.2f} {angle}) (unit 1) (in_bom yes) (on_board yes) (dnp no)\n'
                 f'  (uuid {uid()})\n'
-                f'  (property "Reference" "{ref}" (at {x:.2f} {y - 3.81:.2f} 0) {fnt(hr)})\n'
+                f'  (property "Reference" "{ref}" (at {rx:.2f} {ry:.2f} 0) {fnt(hr + rjust)})\n'
                 f'  (property "Value" "{value}" (at {vx:.2f} {vy:.2f} {vang}) {fnt((" hide" if lib.startswith("speaker:") else "") + vjust)})\n'
                 f'  (property "Footprint" "" (at {x:.2f} {y:.2f} 0) {fnt(" hide")})\n'
                 f'  (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) {fnt(" hide")})\n'
@@ -239,19 +268,29 @@ def main():
 
     # PWR_FLAGs: each sits on its own short wire with the matching power symbol
     for i, net in enumerate(FLAGS):
-        x, y = 345.44 + i * 15.24, 213.36
+        x, y = 309.88 + i * 15.24, 264.16
         items.append(f'(wire (pts (xy {x:.2f} {y:.2f}) (xy {x:.2f} {y + 2 * G:.2f})) '
                      f'(stroke (width 0) (type default)) (uuid {uid()}))')
         power("PWR_FLAG", x, y, 0)
-        power(net, x, y + 2 * G, 0)
+        if net in POWER_NETS:
+            power(net, x, y + 2 * G, 0)
+        else:
+            items.append(f'(label "{net}" (at {x:.2f} {y + 2 * G:.2f} 270) (fields_autoplaced) '
+                         f'{fnt(" (justify right bottom)")} (uuid {uid()}))')
+
+    for x1, y1, x2, y2, title in BOXES:
+        pts = f"(xy {x1:.2f} {y1:.2f}) (xy {x2:.2f} {y1:.2f}) (xy {x2:.2f} {y2:.2f}) (xy {x1:.2f} {y2:.2f}) (xy {x1:.2f} {y1:.2f})"
+        items.append(f'(polyline (pts {pts}) (stroke (width 0.3) (type dash)) (uuid {uid()}))')
+        items.append(f'(text "{title}" (at {x1 + 2.54:.2f} {y1 + 3.81:.2f} 0) '
+                     f'(effects (font (size 2 2) bold) (justify left bottom)) (uuid {uid()}))')
 
     for (x, y), txt in NOTES:
         items.append(f'(text "{txt}" (at {x:.2f} {y:.2f} 0) {fnt(" (justify left bottom)")} (uuid {uid()}))')
 
     sch = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'(uuid {ROOT_UUID})\n(paper "A3")\n'
-           f'(title_block (title "Desk Speaker (portable-speaker)") (date "2026-12-24") (rev "0.2")\n'
-           f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, 4 keys, knob, 18650")\n'
+           f'(title_block (title "Desk Speaker (portable-speaker)") (date "2026-12-24") (rev "0.3")\n'
+           f'  (comment 1 "ESP32 A2DP speaker, 2.8in screen, keypad board with lights, 52mm driver, 18650")\n'
            f'  (comment 2 "Generated by hardware/kicad/make_schematic.py"))\n'
            f'(lib_symbols\n' + "\n".join(lib_text.values()) + '\n)\n' +
            "\n".join(items) +
