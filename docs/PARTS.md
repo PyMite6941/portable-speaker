@@ -1,20 +1,64 @@
-# Parts list (target: under ฿1,200 total)
+# Parts list (aim: under ฿2,000 with good parts)
+
+This is the **battery version**. For the plug-in version (round DC jack, no battery), see `POWER_OPTIONS.md`:
+it swaps 5 parts and comes out about ฿100 cheaper.
 
 Prices were read from each shop's own page on 24 Dec 2026 unless the line says UNCHECKED.
-Check stock before you pay. Nothing is ordered until you say so, and you place every order yourself.
+Check stock and the total with shipping before you pay. Nothing is ordered until you say so, and you place every order yourself.
 
-## Checked prices (read from the shop page, 24 Dec 2026)
+## Core electronics (checked)
 | Part | Why | Shop | Price |
 |---|---|---|---|
-| ESP32-WROOM-32D DevKitC 38-pin, Type-C | Brain. Classic ESP32 has Bluetooth Classic audio (A2DP); your ESP32-C3 does not | mcucity, item M4680-38TC | ฿195 |
-| MAX98357A I2S amp, 3 W | Turns the digital music into speaker power | mcucity | ฿96 |
-| 2.8" SPI colour screen, ILI9341, 240x320, touch + SD slot, board 86 x 50 mm | The screen. Touch and SD are extras you can use later | mcucity | ฿260 |
-| Charger + 5 V booster board, TP4056 + protection + MT3608 style, USB-C, 5 W | Charges the cell and makes 5 V | mcucity | ฿20 |
+| ESP32-WROOM-32D DevKitC 38-pin, Type-C | Brain. Classic ESP32 = Bluetooth Classic audio (A2DP) | mcucity M4680-38TC | ฿195 |
+| MAX98357A I2S amp, 3 W | Digital music -> speaker power | mcucity | ฿96 |
+| Charger + 5 V booster, TP4056 + protection + MT3608 style, USB-C, 5 W | Charges the cell, makes 5 V | mcucity | ฿20 |
 | Single 18650 holder | Holds the cell | mcucity | ฿8 |
-| Speaker driver 40 mm, 4 ohm, 3 W | Makes the sound | cybertice | ฿30 |
-| Rotary encoder KY-040 (knob with push) | The knob | O.R. Technology (ortech-online) | ฿35 (flash sale) |
-| 4 x tact switch 12 x 12 mm | 3 keys + Back (printed keycaps go on top) | arduitronics (most shops have them) | ฿20 |
-| **Subtotal (checked)** | | | **฿664** |
+| Rotary encoder KY-040 | The knob | ortech-online | ฿35 (flash sale) |
+| **Speaker driver 2" (52 mm), 4 ohm, 5 W** | Bigger cone, more bass (docs/SOUND.md) | mikroelec | ฿60 |
+| **4 x WS2812B LED on a 10 mm round board** | Key lights | mcucity (in stock) | ฿20 (฿5 each) |
+| **Panasonic NCR18650B 3400 mAh, protected** | Genuine cell with its own protection | mcucity (out of stock on 24 Dec) | ฿200 |
+| **Subtotal** | | | **฿634** |
+
+## Screen (pick one, docs/SCREEN_OPTIONS.md)
+| Screen | Price |
+|---|---|
+| A. 2.8" ILI9341, 240 x 320, resistive touch (mcucity) | ฿260, checked |
+| B. Waveshare 2.8" capacitive touch, ST7789, 240 x 320 (recommended) | US$16.99 on Waveshare's page (stored copy 21 Dec 2026), about ฿580 at my rough exchange estimate; shipping UNCHECKED |
+
+## Keypad (mechanical keys)
+| Part | Where | Price |
+|---|---|---|
+| MX-style switches, 10-pack (you use 3; spares for repairs) | Gateron 5-pin 10-pack ฿85 at Mercular (out of stock on 24 Dec), or Lazada/Shopee | ~฿85, UNCHECKED |
+| 6 x 6 mm tact switch, 9.5 mm tall (Back key) | any shop | ~฿5, UNCHECKED |
+| 1N4148 diode, 330 ohm resistor, 10 uF capacitor | any shop | ~฿10, UNCHECKED |
+| Metal knob cap for a 6 mm D-shaft | Lazada/Shopee | ~฿30, UNCHECKED |
+
+## Sound and power extras
+| Part | Where | Price |
+|---|---|---|
+| Passive radiator, about 50 x 70 mm (for a 2" driver) | Lazada/Shopee "passive radiator" | ~฿80, UNCHECKED |
+| Slide switch | any shop | ~฿5, UNCHECKED |
+| Perfboard 5 x 7 cm x 2, pin headers, jumper wire, 22 AWG wire, 2 x 100 kOhm, 1000 uF 10 V | any shop | ~฿80, UNCHECKED |
+
+## Assembly hardware (docs/ASSEMBLY.md)
+| Part | Where | Price |
+|---|---|---|
+| 4 x M3 x 35 mm stainless round-head screws | arduitronics, 5 for ฿10 | ฿10, checked |
+| M3 heat-set inserts (50) | Lazada/Shopee | ~฿60, UNCHECKED |
+| 2 x M2 x 6 screws, 4 rubber feet, foam tape, tape, heat-shrink, 11-wire cable | any shop | ~฿100, UNCHECKED |
+| Filament, about 224 g PLA (white, light grey, a little orange) | your printer | ~฿100-135, UNCHECKED |
+| Shipping, about 3 orders | | ~฿120, UNCHECKED |
+
+## Totals (my estimates add up the UNCHECKED lines)
+| Build | Checked | Unchecked | Total |
+|---|---|---|---|
+| **With screen A** (cheapest good build) | ฿634 + ฿260 + ฿10 = ฿904 | ~฿695 | **about ฿1,600** |
+| **With screen B** (nicest screen) | ฿644 | ~฿1,375 (incl. ~฿580 screen + ~฿100 extra shipping) | **about ฿2,020**, depending on Waveshare's shipping |
+
+Screen A stays well under ฿2,000. Screen B lands right at the line, so it depends on the real shipping price.
+To bring B under ฿2,000: use a genuine unprotected cell instead (the charger board already has protection; about
+฿65-100, saves ฿100-135), or buy 3 single switches instead of a 10-pack. Or start with screen A and upgrade later:
+no rewiring except the touch pins.
 
 Links:
 https://www.mcucity.com/product/3434/38pin-esp32-devkitc-core-board-wifi-bluetooth-development-board
@@ -22,40 +66,15 @@ https://www.mcucity.com/product/3793/max98357-max98357a-i2s-3w-class-d-amplifier
 https://www.mcucity.com/product/2949/2-8-spi-tft-lcd-module-display-touch-panel-screen-ili9341
 https://www.mcucity.com/product/4426/lithium-li-ion-18650-mt3608-3-7v-4-2v-battery-charger-board-dc-dc-step-up-boost-module-tp4056bmsry22
 https://www.mcucity.com/product/733
-https://www.cybertice.com/product/1688
 https://www.ortech-online.com/product/26
-https://www.arduitronics.com/product/2641
-
-## UNCHECKED prices (my estimates)
-| Part | Where to look | Estimate |
-|---|---|---|
-| 18650 cell, 2600 mAh | O.R. Technology lists 65-215 baht for its 18650 range; the single 2600 mAh price didn't show | ~฿65 |
-| Passive radiator, about 40 x 60 mm or 58 x 70 mm | Lazada/Shopee ("passive radiator") | ~฿60 |
-| Metal knob cap for the encoder shaft (6 mm D-shaft) | Lazada/Shopee | ~฿30 |
-| Small slide switch (power) | any shop | ~฿5 |
-| Perfboard, jumper wire, pin headers, 2 x 100 kOhm resistors, 1000 uF 10 V capacitor | any shop | ~฿60 |
-| Shipping, if you split it over 2 orders (mcucity + Lazada) | | ~฿80 |
-| **Subtotal (unchecked)** | | **~฿300** |
-
-## Total
-Checked ฿664 + unchecked ~฿300 = **about ฿964 before the case.**
-That leaves about ฿230 for the case.
-
-## Case: Matt prints it himself (decided 24 Dec 2026)
-Filament for about 150-200 g of PLA, roughly ฿80-100 (UNCHECKED). **Total: about ฿1,050-1,060, under ฿1,200.**
-
-## Other case options (for reference)
-- Printed on a printer you can use (home, school, a friend): about 150-200 g of PLA, roughly ฿80-100 of filament (UNCHECKED). Total about ฿1,060. Under budget.
-- A local Thai print shop: UNCHECKED; must come in under ~฿230 to stay under budget.
-- JLC3DP (what you used for the watch): a box this size plus shipping is likely well over ฿230 (UNCHECKED, no quote yet). That would put the total over ฿1,200.
-
-## Ways to save more if needed
-- Buy the speaker, encoder and switches at mcucity too, so it is one shop and one shipping fee (mcucity prices not checked for those).
-- Skip the passive radiator (-฿60): less bass, but it still works.
-- Use the 1.3" screen from the watch list (cybertice ~฿180, -฿80): much smaller than you want, so not recommended.
+https://www.mikroelec.com/product/2743/speaker-4ohm-5w-2inch-red
+https://www.mcucity.com/product/3268/4-pin-ws2812b-1%E0%B8%8A%E0%B8%B4%E0%B9%89%E0%B8%99-lamp-bead-with-solder-plate-5v-5050-rgb-ws2811-built-in-ic-full-color-smd-led
+https://www.mcucity.com/product/928/%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%81%E0%B8%97%E0%B9%89-panasonic-ncr18650b-protected-3400mah-3-7v-18650-lithium-battery-%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%A7%E0%B8%87%E0%B8%88%E0%B8%A3%E0%B8%9B%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%991%E0%B8%8A%E0%B8%B4%E0%B9%89%E0%B8%99-%E0%B8%81%E0%B9%89%E0%B8%AD%E0%B8%99
+https://www.mercular.com/gateron-switch-5-pin-10-pieces
+https://www.arduitronics.com/product/2743/%E0%B8%AA%E0%B8%81%E0%B8%A3%E0%B8%B9-%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%81%E0%B8%A5%E0%B8%A1-%E0%B9%80%E0%B8%81%E0%B8%A5%E0%B8%B5%E0%B8%A2%E0%B8%A7-%E0%B9%81%E0%B8%89%E0%B8%81-stainless-steel-cross-head-screw-m3-35mm-5-%E0%B8%95%E0%B8%B1%E0%B8%A7
 
 ## Power check
-- Booster is rated 5 W. The amp can pull up to about 3 W at full volume, and the ESP32 + screen about 1-1.5 W.
-  That is close to the limit, so the firmware caps the volume a little below max. If it still cuts out on loud bass,
-  swap to cybertice's 2 A charger/booster (฿40, micro-USB, 69 x 32 mm): https://www.cybertice.com/product/1636
-- Playtime estimate (mine, not measured): 2600 mAh cell, about 4-6 hours at medium volume. Charging about 3 hours at 1 A.
+- Booster is rated 5 W. The amp can pull up to about 3 W at full volume, the ESP32 + screen about 1-1.5 W,
+  and the 4 key lights at the default low brightness well under 0.1 W. The firmware caps the volume a little below max.
+  If it still cuts out on loud bass, swap to cybertice's 2 A charger/booster (฿40, micro-USB): https://www.cybertice.com/product/1636
+- Playtime estimate (mine, not measured): 3400 mAh cell, about 5-8 hours at medium volume. Charging about 3.5 hours at 1 A.
