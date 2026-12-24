@@ -56,3 +56,20 @@ Measure these on your real parts first and change them in `case.py` before print
 - After changing any size, run `python3 case/check_fit.py`. It fails if parts overlap when stacked together.
 
 Print a small test first: just the lid, to check key and knob holes, before printing the 125 g body.
+
+## Version 0.3 (this update)
+- **Mechanical keys**: 3 MX-style switches clip into 14 x 14 mm holes. The lid is thinned to 1.5 mm from below around
+  them (the switch clips need a 1.5 mm plate). Keycaps (`keycap.stl`) have a + shaped hole for the switch stem.
+- **Back key**: a small orange pill on a 6 x 6 mm tact switch (9.5 mm tall), with a flange so it can't fall out.
+- **Knob** moved to the top right of the deck, Back just below-left of it.
+- **Speaker**: 52 mm driver ring, bigger grille, and the divider wall moved forward: the sealed box is now about 330 ml.
+- **Grey grille cover** (`grille.stl`) glued into a recess on top, with a 4 mm white rim.
+- **Stronger joins**: 4 long M3 x 35 screws go up from under the base, through base posts and the lid, into heat-set
+  inserts in the body's corner posts. The old deck screws are gone, so the deck is clean.
+- **Lid rim**: drops 3 mm inside the base walls so the lid can't slide.
+- **Feet**: 4 round seats under the base for 10 mm rubber feet.
+- `case/preview.png` is now drawn in the house colours (`docs/STYLE.md`).
+
+Measure before printing, in addition to the list above: your switch's fit in the lid test print, the 52 mm driver's
+real frame size (`DRIVER_D`), the radiator size, and the protected 18650's length in its holder.
+Printing and assembly steps: `docs/ASSEMBLY.md`.

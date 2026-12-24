@@ -5,16 +5,19 @@
 2. ESP32 alone: upload Blink to check the board.
 3. Add the amp + speaker. Upload the starter firmware (firmware/). Pair your phone with "DeskSpeaker" and play music.
 4. Add the screen. Song title and volume bar should show.
-5. Add the 3 keys. Vol-, Play/Pause, Vol+ should work.
-6. Add the knob and Back key. These do nothing until you write the code (Stage 3).
+5. Add the keypad board (3 mechanical keys, Back, knob, 4 key lights). Every key, the knob and the lights should work.
+6. Join the DeskSpeaker-Setup Wi-Fi and set your home Wi-Fi on the web page (`docs/FEATURES.md`).
 7. Run it from the 18650 at full volume for 10 minutes. If it resets on loud bass, lower VOLUME_MAX or get the 2 A booster.
 
 ## Stage 2: case
-Measure the real parts, model the case, print, fit, seal the speaker box.
+Measure the real parts, change `case/case.py`, print the test pieces, then the rest. Full steps, settings, screws
+and battery safety: `docs/ASSEMBLY.md`. Colours: `docs/STYLE.md`.
 
-## Stage 3: firmware, written by you
-The starter already does: Bluetooth speaker, I2S to the amp, 3 keys, song title + volume on screen.
-Everything below is yours to write. Rough order, easiest first:
+## Stage 3: firmware
+Already written (v0.3, see `docs/FEATURES.md`): Bluetooth speaker with phone controls, all 8 screen pages, knob,
+alarms, reminders, events, messages from a phone web page, 7 backgrounds, bass/treble, key lights, internet time,
+Wi-Fi extender. Features 1, 2, 4, 6, 7 and 8 below are done in that firmware: read it, change it, break it, fix it.
+The rest are yours to write. Rough order, easiest first:
 
 | # | Feature | What you learn |
 |---|---|---|
@@ -40,8 +43,9 @@ Things to know:
 - Never draw on the screen inside a Bluetooth callback. Set a flag and draw in loop(). The starter shows how.
 
 ## Starter firmware
-firmware/desk_speaker/desk_speaker.ino. Libraries: ESP32-A2DP and arduino-audio-tools (both by pschatzmann, from GitHub),
-Adafruit ILI9341, Adafruit GFX. Board: ESP32 Dev Module.
+firmware/desk_speaker/ (desk_speaker.ino + one file per job). Libraries: ESP32-A2DP and arduino-audio-tools (both by
+pschatzmann, from GitHub), Adafruit ILI9341, Adafruit ST7735 and ST7789, Adafruit GFX, Adafruit NeoPixel.
+Board: ESP32 Dev Module, Partition Scheme "Huge APP".
 The GitHub Actions "build" workflow compiles it on every push, so a red X there means a compile error to fix.
 
 ## Stage 4: order parts once you say yes

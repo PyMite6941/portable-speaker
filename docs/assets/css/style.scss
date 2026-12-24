@@ -1,0 +1,16 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* House style (docs/STYLE.md): white, light grey, dark grey text, orange highlights */
+body { background: #f6f4f0; color: #222; }
+a, a:visited { color: #d85c12; }
+h1, h2, h3 { color: #222; }
+h1 { border-bottom: 3px solid #f06e1e; padding-bottom: 4px; }
+th { background: #f06e1e; color: #fff; }
+td, th { border-color: #c8c5c0; }
+.manual-button {
+  display: inline-block; background: #f06e1e; color: #fff !important; padding: 12px 20px;
+  border-radius: 10px; font-weight: bold; text-decoration: none; margin: 6px 0 14px;
+}
