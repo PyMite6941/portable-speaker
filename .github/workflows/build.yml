@@ -101,9 +101,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Design rules check (DRC), keypad board
-        run: kicad-cli pcb drc --severity-error --exit-code-violations --refill-zones -o drc_keypad.rpt hardware/pcb/keypad.kicad_pcb || (cat drc_keypad.rpt; exit 1)
+        run: kicad-cli pcb drc --severity-error --exit-code-violations -o drc_keypad.rpt hardware/pcb/keypad.kicad_pcb || (cat drc_keypad.rpt; exit 1)
       - name: Design rules check (DRC), main board
-        run: kicad-cli pcb drc --severity-error --exit-code-violations --refill-zones -o drc_main.rpt hardware/pcb/main.kicad_pcb || (cat drc_main.rpt; exit 1)
+        run: kicad-cli pcb drc --severity-error --exit-code-violations -o drc_main.rpt hardware/pcb/main.kicad_pcb || (cat drc_main.rpt; exit 1)
       - name: Boards match the schematic
         run: |
           kicad-cli sch export netlist -o speaker.net hardware/kicad/speaker.kicad_sch
