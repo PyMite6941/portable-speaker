@@ -9,13 +9,14 @@ after you measure your real parts. Axes: x = width (left/right),
 y = depth (negative = front), z = height (up).
 
 Parts:
-  body.stl        upper shell: screen window, sealed speaker box, top grille, radiator window
+  body.stl        upper shell: screen window, sealed speaker box, top grille, 2 side radiator holes
   base.stl        bottom tray: battery, boards, USB-C and switch holes in the back
   base_dc.stl     same tray for the plug-in version: round DC jack hole instead of USB-C
   lid.stl         key deck between base and body: 3 mechanical-key holes, Back key, knob, screw holes
   grille.stl      thin grey cover glued into the recess on top (holes line up with the body's holes)
   keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
   keycap_back.stl print 1 (Back): sits on a 6 x 6 mm tact switch
+  knob.stl        print 1: push-on knob for the encoder's 6 mm D-shaft (replaces a bought metal cap)
 
 House colours (see docs/STYLE.md): white body/base/keycaps, light grey lid and grille, orange Back key.
 """
@@ -46,7 +47,12 @@ DRIVER_D = 52.5       # 2" (52 mm) full-range driver, outside of the frame. 40.0
 DRIVER_CENTER_Y = 8.0
 GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 22.0
 GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 1.2, 0.2    # grey cover: 4 mm white rim around it
-RADIATOR_W, RADIATOR_H, RADIATOR_CENTER_Z = 38.0, 58.0, 52.0   # set to your passive radiator
+# Passive bass radiators: one on EACH side wall, facing left and right (the way JBL-style portable speakers do it).
+# Two facing opposite ways push against each other, so the case doesn't walk across the desk on loud bass.
+# Sized for a common 40 mm round radiator (frame outside). Measure yours and change RAD_D / RAD_OPEN_D.
+RAD_D = 40.0          # radiator frame, outside diameter
+RAD_OPEN_D = 34.0     # hole through the wall (the moving cone shows through it)
+RAD_Y, RAD_Z = 5.25, 50.0   # centre: middle of the flat side wall behind the screen divider, halfway up the box
 
 # Base tray
 BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
@@ -159,9 +165,14 @@ def make_body():
     gw, gd = BODY_W - 2 * GRILLE_INSET, BODY_D - 2 * GRILLE_INSET
     body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, BODY_H - GRILLE_T))
 
-    # passive radiator window in the back
-    body -= box(-RADIATOR_W / 2, RADIATOR_W / 2, back_out - WALL - 1, back_out + 1,
-                RADIATOR_CENTER_Z - RADIATOR_H / 2, RADIATOR_CENTER_Z + RADIATOR_H / 2)
+    # passive radiators: a round hole in each side wall + a ring inside that centres the radiator's frame
+    for s in (-1, 1):
+        wall_in = s * (BODY_W / 2 - WALL)
+        hole = Manifold.cylinder(WALL + 2, RAD_OPEN_D / 2, quality=SEG).rotate((0, 90, 0))
+        body -= hole.translate((s * (BODY_W / 2 + 1) - (WALL + 2 if s > 0 else 0), RAD_Y, RAD_Z))
+        ring = (Manifold.cylinder(2.0, RAD_D / 2 + 1.8, quality=SEG) - Manifold.cylinder(4.0, RAD_D / 2 + 0.3, quality=SEG).translate((0, 0, -1)))
+        ring = ring.rotate((0, 90, 0))      # now along +x, from x=0 to x=2
+        body += ring.translate((wall_in - (2.0 if s > 0 else 0), RAD_Y, RAD_Z)) ^ inside
 
     # screw bosses in the four corners (M3 screws come up through the lid)
     for x, y in BODY_BOSS:
@@ -270,6 +281,21 @@ def make_keycap_back():
     socket = cyl(BACK_X, BACK_Y, z0 - 1, plunger_top - z0 + 1, TACT_PLUNGER_D + 0.3)
     return (pill + flange - body_room - socket).translate((-BACK_X, -BACK_Y, 0))
 
+# ---------------- knob (printed, so you don't have to buy a metal cap) ----------------
+KNOB_D, KNOB_H = 15.0, 12.0
+SHAFT_D, SHAFT_FLAT, SHAFT_DEPTH = 6.2, 4.7, 9.0   # EC11 D-shaft: 6 mm round with a flat at 4.5 mm (+0.2 to fit)
+
+def make_knob():
+    """Knob with grip ridges and a D-shaped hole underneath. Print it upside down (flat top on the bed), no supports."""
+    knob = cyl(0, 0, 0, KNOB_H, KNOB_D)
+    ridges = [cyl((KNOB_D / 2) * np.cos(a), (KNOB_D / 2) * np.sin(a), 1.5, KNOB_H, 1.6)
+              for a in np.linspace(0, 2 * np.pi, 18, endpoint=False)]
+    knob -= Manifold.batch_boolean(ridges, OpType.Add)
+    d_hole = cyl(0, 0, -1, SHAFT_DEPTH + 1, SHAFT_D) - box(-5, 5, SHAFT_FLAT - SHAFT_D / 2, 5, -2, SHAFT_DEPTH + 2)
+    knob -= d_hole
+    knob -= cyl(0, 0, KNOB_H - 0.6, 1, 2.0)        # small dot on top shows where the knob points
+    return knob
+
 # ---------------- export ----------------
 def save(m, path):
     mesh = m.to_mesh()
@@ -290,4 +316,5 @@ if __name__ == "__main__":
     total += save(make_grille(), os.path.join(out, "grille.stl"))
     total += 3 * save(make_keycap(), os.path.join(out, "keycap.stl"))
     total += save(make_keycap_back(), os.path.join(out, "keycap_back.stl"))
+    total += save(make_knob(), os.path.join(out, "knob.stl"))
     print(f"Total plastic, roughly: {total:.0f} g")

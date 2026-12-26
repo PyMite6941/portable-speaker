@@ -1,5 +1,7 @@
 # Parts list (aim: under ฿2,000 with good parts)
 
+For where each part comes from (buy, PCBWay or your printer), see `COMPONENTS.md`. The knob is now printed (`case/stl/knob.stl`), so there is no knob cap to buy.
+
 This is the **battery version**. For the plug-in version (round DC jack, no battery), see `POWER_OPTIONS.md`:
 it swaps 5 parts and comes out about ฿100 cheaper.
 
@@ -31,12 +33,11 @@ Check stock and the total with shipping before you pay. Nothing is ordered until
 | MX-style switches, 10-pack (you use 3; spares for repairs) | Gateron 5-pin 10-pack ฿85 at Mercular (out of stock on 24 Dec), or Lazada/Shopee | ~฿85, UNCHECKED |
 | 6 x 6 mm tact switch, 9.5 mm tall (Back key) | any shop | ~฿5, UNCHECKED |
 | Keypad board small parts, 1206 size: 330 ohm, 3 x 10k, 10 uF; 1N4148W diode (SOD-123); GL5528 light sensor | any shop | ~฿25, UNCHECKED |
-| Metal knob cap for a 6 mm D-shaft | Lazada/Shopee | ~฿30, UNCHECKED |
 
 ## Sound and power extras
 | Part | Where | Price |
 |---|---|---|
-| Passive radiator, about 50 x 70 mm (for a 2" driver) | Lazada/Shopee "passive radiator" | ~฿80, UNCHECKED |
+| **2 x passive radiator, 40 mm round** (one in each side wall, `COMPONENTS.md`) | Lazada/Shopee "passive radiator 40mm" | ~฿80-160 for the pair, UNCHECKED |
 | Slide switch | any shop | ~฿5, UNCHECKED |
 | Main board parts: 2 x 19-pin female header, pin headers (1x5, 1x9, 1x4, 2 x 2x6), 3-pin 3.5 mm screw terminal, 2 x 100k, 2 x 4.7k, 100 ohm, 1000 uF 10 V (12.5 mm tall max), 12 female-female jumper wires 10 cm, 22 AWG wire | any shop | ~฿110, UNCHECKED |
 | DS3231 clock board, "for Raspberry Pi" mini type (5 pins, coin cell) | any shop | ~฿70, UNCHECKED (mcucity lists a DS3231 at ฿70, battery not mentioned) |

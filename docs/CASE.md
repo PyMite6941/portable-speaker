@@ -9,8 +9,8 @@ Original shape, not a copy: a small upright "terminal" with a slanted control de
     | |                    | |   upper body: 70 W x 100 H x 72 D mm
     | |   2.8" screen      | |   screen in portrait, 4 mm bezel
     | |   (240 x 320)      | |
-    | |                    | |   back: passive radiator window
-    | |____________________| |   (radiator faces back, not the side)
+    | |                    | |   both sides: a round passive radiator
+    | |____________________| |   (40 mm, one left + one right, JBL-style)
     |________________________|
    /  [ - ] [ > ] [ + ]  (O) \    deck: 82 W x 32 D, slanted 15 degrees
   /_________________[back]___\    base: 82 W x 30 H x 80 D, USB-C charge port + switch at the back
@@ -42,7 +42,7 @@ and the 18650 is 65 mm long). Estimate, not measured on real parts yet.
 
 Measure these on your real parts first and change them in `case.py` before printing:
 1. Screen board size, glass + PCB thickness (`SCREEN_STACK`), and where the visible area sits on the board.
-2. Passive radiator size (`RADIATOR_W`, `RADIATOR_H`). The model guesses 38 x 58 mm.
+2. Passive radiator size (`RAD_D` frame, `RAD_OPEN_D` hole). The model uses 40 mm round radiators, one per side wall.
 3. Tact switch head size (`TACT_HEAD_D`) and how tall the switches stand, so the keycaps poke out the right amount.
 4. KY-040 board size: check it clears the base's corner screw post at the front right.
 5. 18650 holder length (the base inside is 81 mm wide).

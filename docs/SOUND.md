@@ -4,8 +4,8 @@
 | | First plan | Now |
 |---|---|---|
 | Speaker driver | 40 mm, 4 ohm, 3 W (฿30) | **52 mm (2"), 4 ohm, 5 W full range** (฿60, mikroelec, checked 24 Dec 2026) |
-| Speaker box | about 150-250 ml | **about 330 ml** sealed box (the divider wall moved forward) |
-| Bass helper | passive radiator | passive radiator, sized for the 2" driver (about 50 x 70 mm, UNCHECKED ~฿80) |
+| Speaker box | about 150-250 ml | **about 345 ml** sealed box (the divider wall moved forward) |
+| Bass helper | passive radiator | **2 passive radiators, 40 mm round, one in each side wall** (like JBL-style speakers), UNCHECKED ~฿80-160 the pair |
 | Tone controls | none | **Bass and Treble, -6 to +6 dB**, on the screen and the web page |
 | Rumble filter | none | everything under 70 Hz is removed, so the small cone doesn't rattle |
 
@@ -15,7 +15,8 @@ Link: https://www.mikroelec.com/product/2743/speaker-4ohm-5w-2inch-red
 - **Bigger cone = more bass.** A 52 mm driver has roughly 70% more cone area than a 40 mm one (comparing outside sizes), so it moves more air at the same travel.
 - **Sealed box + passive radiator.** The back of the cone pushes the air in the box, and the air pushes the radiator
   (a weighted cone with no magnet) in and out. That adds deep notes that a small driver can't make alone.
-  It only works if the box is airtight: hot glue the wire hole, and fit the radiator with foam tape all round.
+  It only works if the box is airtight: hot glue the wire hole, and fit each radiator with foam tape all round.
+  Why two, on the sides: they push in opposite directions, so the shaking cancels. More in `COMPONENTS.md`.
 - **Mono is the right call here.** The case is 72 mm wide, so two speakers would sit only a few cm apart and you
   wouldn't hear left and right anyway. The MAX98357A mixes left + right into one channel for us (its SD pin is left open).
 - **The amp stays the same.** On 5 V into 4 ohm the MAX98357A gives about 3 W, a safe amount for a 5 W driver,
