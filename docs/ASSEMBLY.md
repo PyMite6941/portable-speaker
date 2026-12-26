@@ -46,7 +46,7 @@ if it will live in the sun.
 | M3 heat-set insert, brass, about 5 mm long, 4.6 mm outside | 4 (+4 spare) | Melted into the body's corner posts. Metal threads: you can open and close the case many times | ~฿60 for 50, UNCHECKED (Lazada/Shopee "heat set insert M3") |
 | M2 x 6 mm self-tapping screw | 6 | 2 hold the keypad board on the posts under the lid, 4 hold the main board on the floor posts | ~฿15, UNCHECKED |
 | Rubber feet, stick-on, 10 mm round | 4 | Grip on the desk, stop buzzing | ~฿20, UNCHECKED |
-| Foam tape, 1-2 mm | a strip | Seals the passive radiator against the back wall | ~฿20, UNCHECKED |
+| Foam tape, 1-2 mm | a strip | Seals the 2 passive radiators against the side walls | ~฿20, UNCHECKED |
 | Hot glue | | Seals the wire hole in the speaker box, holds wires | you probably have it |
 | Kapton or electrical tape | | Insulates the battery holder and boards from each other | ~฿20, UNCHECKED |
 | 12 female-female jumper wires, 10 cm | 1 set | Keypad board to main board (J1 to J1) | ~฿20, UNCHECKED |
@@ -68,10 +68,10 @@ the body, and the M3 screws will cut their own thread into the plastic (fine for
 2. **Keypad board** (`PCB.md`): solder the small parts, the LEDs, the light sensor, the Back button and the EC11
    knob first, then the 12-pin plug from the BOTTOM. Push the 3 mechanical switches through the lid's key holes, lay
    the board on their pins and solder them, so they line up perfectly. Screw the board to the two lid posts (M2).
-3. **Knob cap**: the knob's body pokes up through the square hole; push the metal cap onto the shaft.
+3. **Knob**: the knob's body pokes up through the square hole; push the printed knob (`knob.stl`) onto the shaft.
 4. **Speaker box (body)**: driver face-up under the grille, sitting in its ring. A thin bead of hot glue all round
-   the frame makes it airtight. Passive radiator over the back window with foam tape all round, then hot glue at the
-   corners. Speaker wire through the hole in the box floor, then **fill the hole with hot glue**.
+   the frame makes it airtight. Each passive radiator goes into the ring inside its side hole, cone facing out, with foam tape all round
+   the frame, then hot glue at a few points. Speaker wire through the hole in the box floor, then **fill the hole with hot glue**.
 5. **Screen**: slide the board up into its rails from below, glass towards the window.
 6. **Grille cover**: glue the grey cover into the recess on top. Check the holes line up before the glue sets.
 7. **Base**: main board on its 4 floor posts (M2 screws), ESP32 plugged into its sockets with the USB-C at the back

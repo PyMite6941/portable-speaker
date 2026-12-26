@@ -11,7 +11,7 @@ The latest version of this manual and all the files are at github.com/PyMite6941
 ---pagebreak---
 
 # 1. What it is
-A Bluetooth speaker with a 2.8 inch colour screen, three mechanical keys with lights, a metal knob and an orange Back key.
+A Bluetooth speaker with a 2.8 inch colour screen, three mechanical keys with lights, a knob and an orange Back key.
 It shows a clock, the song playing on your phone, your alarms, reminders, events and messages you type on your phone.
 You build it yourself from shop parts and a 3D-printed case.
 
@@ -53,8 +53,8 @@ There are two versions. Pick one before you buy parts:
 The full list with shop links and prices is in docs/PARTS.md (battery) and docs/POWER_OPTIONS.md (plug-in).
 
 **Both versions:** ESP32-WROOM-32 DevKitC (38 pin), MAX98357A amp, 2.8 inch SPI screen (ILI9341 or the Waveshare
-ST7789 capacitive), 52 mm 4 ohm 5 W speaker, passive radiator (about 50 x 70 mm), the two circuit boards
-(docs/PCB.md, docs/ORDER_PCBWAY.md), EC11 knob + metal cap, 3 MX-style mechanical switches, one 6 x 6 mm tact switch
+ST7789 capacitive), 52 mm 4 ohm 5 W speaker, 2 passive radiators (40 mm round, one per side), the two circuit boards
+(docs/PCB.md, docs/ORDER_PCBWAY.md), EC11 knob (the knob cap is printed), 3 MX-style mechanical switches, one 6 x 6 mm tact switch
 (9.5 mm tall), 4 WS2812B LEDs, DS3231 clock board, GL5528 light sensor, the small resistors and capacitors on the
 boards, 1000 uF capacitor, headers and sockets, 12 jumper wires, slide switch.
 
@@ -123,9 +123,9 @@ Build it on a breadboard or loose wires first, and test, before anything goes in
 # 8. Assemble
 1. Melt the 4 heat-set inserts into the body's corner posts with the soldering iron at about 220 °C.
 2. Push the 3 switches into the lid, then solder the keypad board onto their pins so they line up. Screw the
-   board to the two posts with M2 screws. Push the knob cap onto the knob shaft.
-3. Glue the speaker into its ring under the grille with a thin bead of hot glue all round. Fit the passive radiator
-   over the back window with foam tape all round. Pass the speaker wire through the floor hole and fill it with hot glue.
+   board to the two posts with M2 screws. Push the printed knob onto the knob shaft.
+3. Glue the speaker into its ring under the grille with a thin bead of hot glue all round. Fit the two passive radiators
+   into the rings inside the side holes with foam tape all round. Pass the speaker wire through the floor hole and fill it with hot glue.
    The box must be airtight or the bass is lost.
 4. Slide the screen up into its rails from below, glass towards the window. Glue the grey grille cover into the top recess.
 5. In the base: main board on its 4 posts (M2 screws), ESP32 in its sockets with USB-C at the back hole. Battery
