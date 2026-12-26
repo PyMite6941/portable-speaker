@@ -9,11 +9,12 @@ after you measure your real parts. Axes: x = width (left/right),
 y = depth (negative = front), z = height (up).
 
 Parts:
-  body.stl        upper shell: screen window, sealed speaker box, top grille, 2 side radiator holes
+  body.stl        upper shell: screen window, sealed speaker box, speaker pocket on top, 2 side radiator holes
   base.stl        bottom tray: battery, boards, USB-C and switch holes in the back
   base_dc.stl     same tray for the plug-in version: round DC jack hole instead of USB-C
   lid.stl         key deck between base and body: 3 mechanical-key holes, Back key, knob, screw holes
-  grille.stl      thin grey cover glued into the recess on top (holes line up with the body's holes)
+  grille.stl      grey cover on top, 4 x M3 screws: it also clamps the speaker into its pocket
+  bezel.stl       print 2: grey rings that screw over the passive radiators on the side walls
   keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
   keycap_back.stl print 1 (Back): sits on a 6 x 6 mm tact switch
   knob.stl        print 1: push-on knob for the encoder's 6 mm D-shaft (replaces a bought metal cap)
@@ -31,7 +32,7 @@ SEG = 64              # smoothness of circles
 
 # Upper body
 BODY_W, BODY_D, BODY_H, BODY_R = 72.0, 74.0, 104.0, 8.0
-TOP_T = 3.0           # top plate thickness
+TOP_T = 7.0           # top plate thickness: holds the speaker's frame in a pocket, under the screwed-on grille
 
 # Screen board (2.8" ILI9341 red board: 86 x 50 mm per the shop page)
 SCREEN_PCB_W, SCREEN_PCB_H = 50.0, 86.0
@@ -46,13 +47,23 @@ CHAMBER_FLOOR_T = 3.0
 DRIVER_D = 52.5       # 2" (52 mm) full-range driver, outside of the frame. 40.0 for the small one
 DRIVER_CENTER_Y = 8.0
 GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 22.0
-GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 1.2, 0.2    # grey cover: 4 mm white rim around it
+GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 2.0, 0.2    # grey cover: 4 mm white rim around it, 2 mm thick (it clamps the speaker)
+# The speaker drops in from the TOP: its frame sits in a round pocket on a foam ring, and the grille, held by
+# 4 x M3 x 8 screws into heat-set inserts, presses it down. No glue, so it comes out with a screwdriver.
+DRIVER_FLANGE_T = 3.0   # thickness of the speaker's metal frame rim (measure yours)
+DRIVER_GASKET_T = 1.0   # foam ring under the rim: seals the box, takes up small size differences
+DRIVER_HOLE_D = 48.0    # hole under the pocket: the magnet and basket go through it
+GRILLE_SCREWS = [(sx * 27.0, sy * 28.0) for sx in (-1, 1) for sy in (-1, 1)]
 # Passive bass radiators: one on EACH side wall, facing left and right (the way JBL-style portable speakers do it).
 # Two facing opposite ways push against each other, so the case doesn't walk across the desk on loud bass.
-# Sized for a common 40 mm round radiator (frame outside). Measure yours and change RAD_D / RAD_OPEN_D.
+# Sized for a common 40 mm round radiator. They fit from the OUTSIDE: the frame sits in a shallow pocket on a foam
+# ring, and a printed bezel ring with 4 x M3 x 8 screws (into heat-set inserts) clamps it. Measure yours and change these.
 RAD_D = 40.0          # radiator frame, outside diameter
+RAD_FRAME_T = 2.0     # frame thickness: half sits in the wall's pocket, half in the bezel's
 RAD_OPEN_D = 34.0     # hole through the wall (the moving cone shows through it)
-RAD_Y, RAD_Z = 5.25, 50.0   # centre: middle of the flat side wall behind the screen divider, halfway up the box
+RAD_Y, RAD_Z = 4.0, 50.0    # centre: on the flat part of the side wall behind the screen divider, halfway up the box
+BEZEL_OD, BEZEL_ID, BEZEL_T, BEZEL_SCREW_R = 50.0, 35.0, 2.0, 22.0
+RAD_PAD_D, RAD_PAD_T = 7.0, 6.0   # thick pads inside the wall where the bezel's inserts go
 
 # Base tray
 BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
@@ -116,6 +127,15 @@ def box(x0, x1, y0, y1, z0, z1):
 def cyl(x, y, z0, h, d):
     return Manifold.cylinder(h, d / 2, quality=SEG).translate((x, y, z0))
 
+def xcyl(x0, y, z, length, d):
+    """Cylinder lying along +x, from x0 to x0 + length, centred on (y, z)."""
+    return Manifold.cylinder(length, d / 2, quality=SEG).rotate((0, 90, 0)).translate((x0, y, z))
+
+def bezel_screw_points():
+    import math
+    return [(RAD_Y + BEZEL_SCREW_R * math.cos(math.radians(a)), RAD_Z + BEZEL_SCREW_R * math.sin(math.radians(a)))
+            for a in (45, 135, 225, 315)]
+
 def slot_y(x, wall_y, z, w, h):
     """Rounded opening through the back wall (y = wall_y outside face), centred at x, z."""
     r = min(w, h) / 2 - 0.01
@@ -157,22 +177,32 @@ def make_body():
     floor -= cyl(0, 10, -1, CHAMBER_FLOOR_T + 2, 6)          # one wire hole: seal it with hot glue
     body += floor
 
-    # driver locating ring under the top + grille holes
-    ring_z = BODY_H - TOP_T - 3
-    body += (cyl(0, DRIVER_CENTER_Y, ring_z, 3, DRIVER_D + 3) - cyl(0, DRIVER_CENTER_Y, ring_z - 1, 5, DRIVER_D + 0.4)) ^ inside
-    body -= grille_holes(BODY_H - TOP_T - 1, TOP_T + 2)
     # recess for the grey grille cover
     gw, gd = BODY_W - 2 * GRILLE_INSET, BODY_D - 2 * GRILLE_INSET
-    body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, BODY_H - GRILLE_T))
+    grille_floor = BODY_H - GRILLE_T
+    body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, grille_floor))
+    # speaker pocket (frame + foam ring) and the hole for its magnet, straight under the grille
+    pocket_floor = grille_floor - DRIVER_FLANGE_T - DRIVER_GASKET_T
+    body -= cyl(0, DRIVER_CENTER_Y, pocket_floor, BODY_H, DRIVER_D + 0.6)
+    body -= cyl(0, DRIVER_CENTER_Y, BODY_H - TOP_T - 1, TOP_T + 2, DRIVER_HOLE_D)
+    # grille screws: short posts under the top + holes for M3 heat-set inserts (pressed in from the top)
+    for x, y in GRILLE_SCREWS:
+        body += cyl(x, y, BODY_H - TOP_T - 2, 2.5, BOSS_D - 1) ^ inside
+        body -= cyl(x, y, grille_floor - INSERT_DEPTH, INSERT_DEPTH + 1, INSERT_D)
 
-    # passive radiators: a round hole in each side wall + a ring inside that centres the radiator's frame
+    # passive radiators, fitted from outside: hole + shallow pocket for the frame + 4 insert pads inside the wall
+    pocket = RAD_FRAME_T / 2 + 0.5                   # half the frame + a squashed 1 mm foam ring
     for s in (-1, 1):
-        wall_in = s * (BODY_W / 2 - WALL)
-        hole = Manifold.cylinder(WALL + 2, RAD_OPEN_D / 2, quality=SEG).rotate((0, 90, 0))
-        body -= hole.translate((s * (BODY_W / 2 + 1) - (WALL + 2 if s > 0 else 0), RAD_Y, RAD_Z))
-        ring = (Manifold.cylinder(2.0, RAD_D / 2 + 1.8, quality=SEG) - Manifold.cylinder(4.0, RAD_D / 2 + 0.3, quality=SEG).translate((0, 0, -1)))
-        ring = ring.rotate((0, 90, 0))      # now along +x, from x=0 to x=2
-        body += ring.translate((wall_in - (2.0 if s > 0 else 0), RAD_Y, RAD_Z)) ^ inside
+        out_x = s * BODY_W / 2                       # outside face
+        in_x = s * (BODY_W / 2 - WALL)               # inside face
+        def span(a, b, y, z, d):                     # cylinder between two x positions
+            lo, hi = min(a, b), max(a, b)
+            return xcyl(lo, y, z, hi - lo, d)
+        for y, z in bezel_screw_points():
+            body += span(in_x, in_x - s * RAD_PAD_T, y, z, RAD_PAD_D) ^ inside
+            body -= span(out_x + s, out_x - s * INSERT_DEPTH, y, z, INSERT_D)
+        body -= span(out_x + s, in_x - s, RAD_Y, RAD_Z, RAD_OPEN_D)
+        body -= span(out_x + s, out_x - s * pocket, RAD_Y, RAD_Z, RAD_D + 0.6)
 
     # screw bosses in the four corners (M3 screws come up through the lid)
     for x, y in BODY_BOSS:
@@ -191,9 +221,23 @@ def grille_holes(z0, h):
 
 # ---------------- grille cover (grey) ----------------
 def make_grille():
+    """Grey top cover. It also holds the speaker down: 4 x M3 x 8 screws through the corners."""
     gw, gd = BODY_W - 2 * GRILLE_INSET - 2 * GRILLE_GAP, BODY_D - 2 * GRILLE_INSET - 2 * GRILLE_GAP
     plate = rrect(gw, gd, BODY_R - GRILLE_INSET / 2 - GRILLE_GAP).extrude(GRILLE_T)
-    return plate - grille_holes(-1, GRILLE_T + 2)
+    plate -= grille_holes(-1, GRILLE_T + 2)
+    for x, y in GRILLE_SCREWS:
+        plate -= cyl(x, y, -1, GRILLE_T + 2, SCREW_HOLE_D)
+        plate -= cyl(x, y, GRILLE_T - 1.0, 2, 6.0)     # shallow seat so the screw heads sit low
+    return plate
+
+def make_bezel():
+    """Ring that clamps a passive radiator to the outside of a side wall (print 2). Flat side down to print."""
+    ring = cyl(0, 0, 0, BEZEL_T, BEZEL_OD) - cyl(0, 0, -1, BEZEL_T + 2, BEZEL_ID)
+    ring -= cyl(0, 0, -1, RAD_FRAME_T / 2 + 1, RAD_D + 0.6)           # pocket for the other half of the frame
+    import math
+    for a in (45, 135, 225, 315):
+        ring -= cyl(BEZEL_SCREW_R * math.cos(math.radians(a)), BEZEL_SCREW_R * math.sin(math.radians(a)), -1, BEZEL_T + 2, SCREW_HOLE_D)
+    return ring
 
 # ---------------- base ----------------
 def make_base(power="battery"):
@@ -314,6 +358,7 @@ if __name__ == "__main__":
     save(make_base("dc"), os.path.join(out, "base_dc.stl"))          # plug-in version: print this one instead
     total += save(make_lid(), os.path.join(out, "lid.stl"))
     total += save(make_grille(), os.path.join(out, "grille.stl"))
+    total += 2 * save(make_bezel(), os.path.join(out, "bezel.stl"))
     total += 3 * save(make_keycap(), os.path.join(out, "keycap.stl"))
     total += save(make_keycap_back(), os.path.join(out, "keycap_back.stl"))
     total += save(make_knob(), os.path.join(out, "knob.stl"))

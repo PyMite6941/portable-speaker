@@ -14,6 +14,7 @@
 //    leds.*          the glow under the keys
 //    rtc.*           DS3231 clock chip (rtc_math.* has the date maths, tested in ../tests)
 //    backlight.*     screen brightness, auto with the light sensor
+//    power.*         dims/switches off the screen, battery level, auto-off (power_logic.* is tested in ../tests)
 //
 //  Controls:
 //    Vol- / Vol+       volume      (hold: previous / next song)
@@ -37,6 +38,7 @@
 #include "backlight.h"
 #include "backgrounds.h"
 #include "eq.h"
+#include "power.h"
 #include <time.h>
 
 AppState app;
@@ -153,6 +155,12 @@ static void changeSound(int row, int dir) {    // Sound page: knob turn
 static void handle(input::Event e) {
   using namespace input;
   if (e == NONE) return;
+  bool wasDark = power::screenIsOff();
+  power::noteActivity();
+  // Screen was off: the knob and Back only wake it (so you don't change something you can't see).
+  // Volume and Play still work straight away, like on any speaker.
+  if (wasDark && app.ringingAlarm < 0 &&
+      (e == KNOB_CW || e == KNOB_CCW || e == KNOB_PRESS || e == KNOB_LONG || e == BACK || e == BACK_LONG)) return;
   leds::flash(keyOf(e));
 
   if (app.ringingAlarm >= 0) {                        // alarm ringing: every key stops it
@@ -229,6 +237,7 @@ static void handle(input::Event e) {
 // ---------------------------------------------------------------- setup / loop
 void setup() {
   Serial.begin(115200);
+  power::begin();                            // slower CPU, battery reading
   loadAll();
   setenv("TZ", app.tz.c_str(), 1);           // time zone first, so the clock chip's UTC shows as local time
   tzset();
@@ -252,6 +261,7 @@ void loop() {
   rtc::loop();
   net::loop();
   checkSchedule();
+  power::loop();
   ui::loop();
   delay(2);
 }

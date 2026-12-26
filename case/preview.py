@@ -21,11 +21,13 @@ def parts():
         # the screen glass, so the window doesn't look empty
         (c.box(-c.WINDOW_W / 2, c.WINDOW_W / 2, -c.BODY_D / 2 + c.WALL, -c.BODY_D / 2 + c.WALL + 1,
                c.SCREEN_BOTTOM_Z + 8, c.SCREEN_BOTTOM_Z + 80), c.BASE_H + c.LID_T, GLASS),
-        # the two passive radiators (bought parts) seen through their side holes
+        # the two passive radiators (bought parts) behind their grey screwed-on bezels
         (c.Manifold.cylinder(1.0, c.RAD_OPEN_D / 2, quality=c.SEG).rotate((0, 90, 0))
-           .translate((-c.BODY_W / 2 + c.WALL - 1.0, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, GREY),
+           .translate((-c.BODY_W / 2 + 1.0, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, (90, 90, 94)),
         (c.Manifold.cylinder(1.0, c.RAD_OPEN_D / 2, quality=c.SEG).rotate((0, 90, 0))
-           .translate((c.BODY_W / 2 - c.WALL, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, GREY),
+           .translate((c.BODY_W / 2 - 2.0, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, (90, 90, 94)),
+        (c.make_bezel().rotate((0, -90, 0)).translate((-c.BODY_W / 2, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, GREY),
+        (c.make_bezel().rotate((0, 90, 0)).translate((c.BODY_W / 2, c.RAD_Y, c.RAD_Z)), c.BASE_H + c.LID_T, GREY),
         (c.make_knob().translate((c.ENC_X, c.ENC_Y, 0)), c.BASE_H + c.LID_T + 1, GREY),     # printed knob
         (c.make_keycap_back().translate((c.BACK_X, c.BACK_Y, 0)), c.BASE_H, ORANGE),
     ]

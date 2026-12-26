@@ -47,8 +47,10 @@ Check stock and the total with shipping before you pay. Nothing is ordered until
 | Part | Where | Price |
 |---|---|---|
 | 4 x M3 x 35 mm stainless round-head screws | arduitronics, 5 for ฿10 | ฿10, checked |
-| M3 heat-set inserts (50) | Lazada/Shopee | ~฿60, UNCHECKED |
-| 6 x M2 x 6 self-tapping screws (4 main board, 2 keypad), 4 rubber feet, foam tape, tape, heat-shrink | any shop | ~฿100, UNCHECKED |
+| M3 heat-set inserts (50; the build uses 16) | Lazada/Shopee | ~฿60, UNCHECKED |
+| 12 x M3 x 8 mm screws (4 hold the grille + speaker, 8 hold the 2 radiator rings) | any shop | ~฿20, UNCHECKED |
+| JST-XH 2-pin plug + header pair (speaker plug, `POWER.md`) | any shop | ~฿5, UNCHECKED |
+| 6 x M2 x 6 self-tapping screws (4 main board, 2 keypad), 2 x M3 x 8 self-tapping (battery holder), 4 rubber feet, 1 mm foam tape (speaker + radiator seals), tape, heat-shrink | any shop | ~฿100, UNCHECKED |
 | Filament, about 224 g PLA (white, light grey, a little orange) | your printer | ~฿100-135, UNCHECKED |
 | Shipping, about 3 orders | | ~฿120, UNCHECKED |
 

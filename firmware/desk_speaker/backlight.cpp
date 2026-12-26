@@ -1,6 +1,7 @@
 #include "backlight.h"
 #include "config.h"
 #include "app.h"
+#include "power.h"
 
 namespace backlight {
 
@@ -31,6 +32,7 @@ void loop() {
   } else {
     target = app.brightness * 255 / 100;
   }
+  if (app.ringingAlarm < 0) target = target * power::screenLevel() / 100;   // dim or off when nobody uses it
   duty += (target - duty) / 4;            // fade gently instead of jumping
   if (abs(target - duty) < 4) duty = target;
   ledcWrite(PIN_TFT_LED, duty);
