@@ -18,7 +18,8 @@ Both versions use the same screen, keypad, speaker, firmware and case body. Only
 | Charging input | **USB-C, 5 V ⎓ 1 A** | the TP4056 charger charges at 1 A; any phone charger works |
 | Charge time | about 4 hours from empty (estimate) | 3.4 Ah at 1 A, plus the slow top-off at the end |
 | Internal power | 5 V, up to 1 A (5 W booster) | that's why the firmware caps the volume at 110 of 127 |
-| Play time | about 5-7 hours at medium volume, less with Wi-Fi extender on (estimate, not measured) | about 1.6-2 W average draw from a 12 Wh cell |
+| Play time | about 8-10 hours at medium volume, less with Wi-Fi extender on (estimate, not measured) | about 1.1 W average draw from a 12 Wh cell, with the power saving in `POWER.md` |
+| Auto-off | deep sleep after 20 min unused; Play key or the next alarm wakes it | `POWER.md` |
 | Sound | up to about 3 W into 4 ohm | MAX98357A at 5 V |
 
 ### Plug-in version
@@ -26,7 +27,7 @@ Both versions use the same screen, keypad, speaker, firmware and case body. Only
 |---|---|---|
 | Input | **9-12 V ⎓ 1 A, centre positive, 5.5 x 2.1 mm plug** | the most common round plug in Thailand (routers, CCTV, LED strips) |
 | Works with | 7.5 V to 24 V adapters | the MP1584 step-down takes up to 28 V; below about 7.5 V it can't make a steady 5 V |
-| Power use | about 2 W normally, up to about 6 W on loud bass | at 12 V that is about 0.2 A normal, 0.56 A peak, so a 1 A adapter has room to spare |
+| Power use | about 1.2 W normally, about 0.6 W idle with the screen off, up to about 4.5 W on loud bass | at 12 V that is about 0.1 A normal, 0.4 A peak, so a 12 V 0.5 A adapter is enough and a 1 A one has room to spare (`POWER.md`) |
 | Protection | 1.1 A resettable fuse (PTC) + reverse-polarity diode (SS34) | a short or a wrong-way adapter can't damage anything |
 | Internal power | 5.1 V, up to 3 A (step-down) | strong enough for full volume, so `VOLUME_MAX` is 127 |
 | Sound | up to about 3 W into 4 ohm | same amp |

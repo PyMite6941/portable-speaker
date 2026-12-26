@@ -29,6 +29,12 @@ void next();
 void previous();
 void changeVolume(int delta);
 
+// Pairing lock: new phones can only find the speaker during pairing mode
+// (or when no phone has ever been paired). Phones paired before still reconnect.
+void startPairing();               // pairing mode for PAIRING_MINUTES
+bool pairing();
+uint32_t pairingLeftMs();
+
 // Bass and treble, -6..+6 dB each (eq.h has the maths)
 void setBassTreble(int bassDb, int trebleDb);
 

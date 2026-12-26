@@ -1,5 +1,5 @@
 """
-Desk Speaker case, version 0.3 (NOT test-printed yet).
+Desk Speaker case, version 0.4 (NOT test-printed yet). Made to fit the two circuit boards in hardware/pcb/.
 
 Run:  python3 case.py      -> writes the STL files into case/stl/
 Needs: pip install manifold3d trimesh numpy
@@ -9,13 +9,15 @@ after you measure your real parts. Axes: x = width (left/right),
 y = depth (negative = front), z = height (up).
 
 Parts:
-  body.stl        upper shell: screen window, sealed speaker box, top grille, radiator window
+  body.stl        upper shell: screen window, sealed speaker box, speaker pocket on top, 2 side radiator holes
   base.stl        bottom tray: battery, boards, USB-C and switch holes in the back
   base_dc.stl     same tray for the plug-in version: round DC jack hole instead of USB-C
   lid.stl         key deck between base and body: 3 mechanical-key holes, Back key, knob, screw holes
-  grille.stl      thin grey cover glued into the recess on top (holes line up with the body's holes)
+  grille.stl      grey cover on top, 4 x M3 screws: it also clamps the speaker into its pocket
+  bezel.stl       print 2: grey rings that screw over the passive radiators on the side walls
   keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
   keycap_back.stl print 1 (Back): sits on a 6 x 6 mm tact switch
+  knob.stl        print 1: push-on knob for the encoder's 6 mm D-shaft (replaces a bought metal cap)
 
 House colours (see docs/STYLE.md): white body/base/keycaps, light grey lid and grille, orange Back key.
 """
@@ -30,7 +32,7 @@ SEG = 64              # smoothness of circles
 
 # Upper body
 BODY_W, BODY_D, BODY_H, BODY_R = 72.0, 74.0, 104.0, 8.0
-TOP_T = 3.0           # top plate thickness
+TOP_T = 7.0           # top plate thickness: holds the speaker's frame in a pocket, under the screwed-on grille
 
 # Screen board (2.8" ILI9341 red board: 86 x 50 mm per the shop page)
 SCREEN_PCB_W, SCREEN_PCB_H = 50.0, 86.0
@@ -45,14 +47,38 @@ CHAMBER_FLOOR_T = 3.0
 DRIVER_D = 52.5       # 2" (52 mm) full-range driver, outside of the frame. 40.0 for the small one
 DRIVER_CENTER_Y = 8.0
 GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 22.0
-GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 1.2, 0.2    # grey cover: 4 mm white rim around it
-RADIATOR_W, RADIATOR_H, RADIATOR_CENTER_Z = 38.0, 58.0, 52.0   # set to your passive radiator
+GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 2.0, 0.2    # grey cover: 4 mm white rim around it, 2 mm thick (it clamps the speaker)
+# The speaker drops in from the TOP: its frame sits in a round pocket on a foam ring, and the grille, held by
+# 4 x M3 x 8 screws into heat-set inserts, presses it down. No glue, so it comes out with a screwdriver.
+DRIVER_FLANGE_T = 3.0   # thickness of the speaker's metal frame rim (measure yours)
+DRIVER_GASKET_T = 1.0   # foam ring under the rim: seals the box, takes up small size differences
+DRIVER_HOLE_D = 48.0    # hole under the pocket: the magnet and basket go through it
+GRILLE_SCREWS = [(sx * 27.0, sy * 28.0) for sx in (-1, 1) for sy in (-1, 1)]
+# Passive bass radiators: one on EACH side wall, facing left and right (the way JBL-style portable speakers do it).
+# Two facing opposite ways push against each other, so the case doesn't walk across the desk on loud bass.
+# Sized for a common 40 mm round radiator. They fit from the OUTSIDE: the frame sits in a shallow pocket on a foam
+# ring, and a printed bezel ring with 4 x M3 x 8 screws (into heat-set inserts) clamps it. Measure yours and change these.
+RAD_D = 40.0          # radiator frame, outside diameter
+RAD_FRAME_T = 2.0     # frame thickness: half sits in the wall's pocket, half in the bezel's
+RAD_OPEN_D = 34.0     # hole through the wall (the moving cone shows through it)
+RAD_Y, RAD_Z = 4.0, 50.0    # centre: on the flat part of the side wall behind the screen divider, halfway up the box
+BEZEL_OD, BEZEL_ID, BEZEL_T, BEZEL_SCREW_R = 50.0, 35.0, 2.0, 22.0
+RAD_PAD_D, RAD_PAD_T = 7.0, 6.0   # thick pads inside the wall where the bezel's inserts go
 
 # Base tray
 BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
 FLOOR_T = 2.5
-USB_W, USB_H, USB_X, USB_Z = 10.0, 4.5, -15.0, 10.0
-SWITCH_W, SWITCH_H, SWITCH_X, SWITCH_Z = 9.0, 4.5, 15.0, 10.0
+# Charger board's USB-C (battery version). Big enough for the cable's plastic plug end to go in, so the plug reaches the port.
+USB_W, USB_H, USB_X, USB_Z = 13.0, 7.5, -15.0, 6.5
+DC_JACK_Z = 12.0
+# ESP32's own USB-C (for uploading new firmware), lined up with the DevKitC on the main board's sockets
+ESP_USB_W, ESP_USB_H, ESP_USB_X, ESP_USB_Z = 13.5, 8.0, 10.55, 18.8
+# Power switch now in the RIGHT side wall (the main board fills the back)
+SWITCH_W, SWITCH_H, SWITCH_Y, SWITCH_Z = 9.0, 4.5, 6.0, 12.0
+# Main board: sits on 5 short posts on the floor (M2 x 6 self-tapping screws). Same points as hardware/pcb/make_boards.py
+MAIN_POSTS = [(10.5, 31.5), (28.5, 22.0), (-1.0, -54.0), (36.0, -53.0)]
+MAIN_POST_H, MAIN_POST_D, MAIN_POST_PILOT = 3.0, 5.0, 1.8
+MAIN_BOARD_Z = FLOOR_T + MAIN_POST_H          # underside of the main board
 DC_JACK_HOLE_D = 8.2   # plug-in version: round hole for a panel DC-022B jack (thread ~8 mm, check yours), where USB-C was
 
 # Lid / controls
@@ -60,16 +86,23 @@ LID_T = 3.0
 # Mechanical keys (MX-style switches, e.g. Gateron/Outemu): they clip into a 14 x 14 mm hole
 # in a 1.5 mm plate. The lid is 3 mm, so it is thinned to 1.5 mm from below around the keys.
 MX_HOLE, MX_PLATE_T = 14.0, 1.5
-MX_BELOW = 5.0                     # switch body below the plate's top face, down to the perfboard
+MX_BELOW = 5.0                     # switch body below the plate's top face, down to the keypad board
 KEY_CAP, KEY_PITCH = 17.0, 18.0
 KEY_X = [-31.0, -13.0, 5.0]        # Vol-, Play, Vol+
 CONTROLS_Y = -52.0
 # Back key: small orange pill on a 6 x 6 mm tact switch with a tall plunger (9.5 mm total height)
-BACK_W, BACK_L, BACK_X, BACK_Y = 9.0, 13.0, 21.0, -57.0
+BACK_W, BACK_L, BACK_X, BACK_Y = 9.0, 13.0, 18.5, -57.0
 BACK_TACT_H = 9.5                  # board to top of plunger
 BACK_GAP = 0.6
-# Knob (KY-040) above-right of Back, like a little control deck
-ENC_HOLE_D, ENC_X, ENC_Y = 7.5, 32.0, -47.0
+# Knob: a bare EC11 encoder soldered on the keypad board. Its 12 x 12 mm body pokes 1.5 mm up through a square hole,
+# the knob cap covers it.
+ENC_HOLE, ENC_X, ENC_Y = 13.0, 32.0, -48.0
+# Key lights shine up through small holes behind each key; the light sensor looks up through its own hole
+LED_HOLES = [(-31.0, -42.5), (-13.0, -42.5), (5.0, -42.5), (18.5, -45.5)]
+LED_HOLE_D = 3.0
+LDR_X, LDR_Y, LDR_HOLE_D = -37.5, -41.2, 5.4
+# Keypad board (hardware/pcb): 80 x 26 mm, x -40..40, y -64..-38, top face MX_BELOW under the lid's top
+KEYPAD_POSTS = [(-22.0, -42.5), (12.5, -42.5)]
 KEY_GAP = 0.6
 # How the case holds together (docs/ASSEMBLY.md):
 #   4 x M3 x 35 screws go up from under the base, through a post in the base, through the lid,
@@ -82,8 +115,6 @@ LID_RIM_H, LID_RIM_T = 3.0, 1.2        # rim under the lid that drops inside the
 TACT_BODY = 6.0       # 6 x 6 mm tact switch body
 TACT_BODY_H = 3.5     # body height (the plunger sticks up above it)
 TACT_PLUNGER_D = 3.5  # round plunger (check yours)
-# Keypad perfboard: about 66 x 25 mm, x -40 to +26, y -64 to -39 (cut a 5 x 7 cm board), top face at
-# MX_BELOW below the lid's top. The 4 WS2812B LEDs sit on it just in front of each key.
 
 # ---------------- helpers ----------------
 def rrect(w, d, r):
@@ -95,6 +126,21 @@ def box(x0, x1, y0, y1, z0, z1):
 
 def cyl(x, y, z0, h, d):
     return Manifold.cylinder(h, d / 2, quality=SEG).translate((x, y, z0))
+
+def xcyl(x0, y, z, length, d):
+    """Cylinder lying along +x, from x0 to x0 + length, centred on (y, z)."""
+    return Manifold.cylinder(length, d / 2, quality=SEG).rotate((0, 90, 0)).translate((x0, y, z))
+
+def bezel_screw_points():
+    import math
+    return [(RAD_Y + BEZEL_SCREW_R * math.cos(math.radians(a)), RAD_Z + BEZEL_SCREW_R * math.sin(math.radians(a)))
+            for a in (45, 135, 225, 315)]
+
+def slot_y(x, wall_y, z, w, h):
+    """Rounded opening through the back wall (y = wall_y outside face), centred at x, z."""
+    r = min(w, h) / 2 - 0.01
+    s = rrect(w, h, r).extrude(WALL + 2)          # in x/y, extruded along z
+    return s.rotate((90, 0, 0)).translate((x, wall_y + 1, z))
 
 # Where the body sits on the base: body back edge = base back edge
 BASE_CY = BODY_D / 2 - BASE_D / 2            # base centre y
@@ -131,17 +177,32 @@ def make_body():
     floor -= cyl(0, 10, -1, CHAMBER_FLOOR_T + 2, 6)          # one wire hole: seal it with hot glue
     body += floor
 
-    # driver locating ring under the top + grille holes
-    ring_z = BODY_H - TOP_T - 3
-    body += (cyl(0, DRIVER_CENTER_Y, ring_z, 3, DRIVER_D + 3) - cyl(0, DRIVER_CENTER_Y, ring_z - 1, 5, DRIVER_D + 0.4)) ^ inside
-    body -= grille_holes(BODY_H - TOP_T - 1, TOP_T + 2)
     # recess for the grey grille cover
     gw, gd = BODY_W - 2 * GRILLE_INSET, BODY_D - 2 * GRILLE_INSET
-    body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, BODY_H - GRILLE_T))
+    grille_floor = BODY_H - GRILLE_T
+    body -= rrect(gw, gd, BODY_R - GRILLE_INSET / 2).extrude(GRILLE_T + 1).translate((0, 0, grille_floor))
+    # speaker pocket (frame + foam ring) and the hole for its magnet, straight under the grille
+    pocket_floor = grille_floor - DRIVER_FLANGE_T - DRIVER_GASKET_T
+    body -= cyl(0, DRIVER_CENTER_Y, pocket_floor, BODY_H, DRIVER_D + 0.6)
+    body -= cyl(0, DRIVER_CENTER_Y, BODY_H - TOP_T - 1, TOP_T + 2, DRIVER_HOLE_D)
+    # grille screws: short posts under the top + holes for M3 heat-set inserts (pressed in from the top)
+    for x, y in GRILLE_SCREWS:
+        body += cyl(x, y, BODY_H - TOP_T - 2, 2.5, BOSS_D - 1) ^ inside
+        body -= cyl(x, y, grille_floor - INSERT_DEPTH, INSERT_DEPTH + 1, INSERT_D)
 
-    # passive radiator window in the back
-    body -= box(-RADIATOR_W / 2, RADIATOR_W / 2, back_out - WALL - 1, back_out + 1,
-                RADIATOR_CENTER_Z - RADIATOR_H / 2, RADIATOR_CENTER_Z + RADIATOR_H / 2)
+    # passive radiators, fitted from outside: hole + shallow pocket for the frame + 4 insert pads inside the wall
+    pocket = RAD_FRAME_T / 2 + 0.5                   # half the frame + a squashed 1 mm foam ring
+    for s in (-1, 1):
+        out_x = s * BODY_W / 2                       # outside face
+        in_x = s * (BODY_W / 2 - WALL)               # inside face
+        def span(a, b, y, z, d):                     # cylinder between two x positions
+            lo, hi = min(a, b), max(a, b)
+            return xcyl(lo, y, z, hi - lo, d)
+        for y, z in bezel_screw_points():
+            body += span(in_x, in_x - s * RAD_PAD_T, y, z, RAD_PAD_D) ^ inside
+            body -= span(out_x + s, out_x - s * INSERT_DEPTH, y, z, INSERT_D)
+        body -= span(out_x + s, in_x - s, RAD_Y, RAD_Z, RAD_OPEN_D)
+        body -= span(out_x + s, out_x - s * pocket, RAD_Y, RAD_Z, RAD_D + 0.6)
 
     # screw bosses in the four corners (M3 screws come up through the lid)
     for x, y in BODY_BOSS:
@@ -160,9 +221,23 @@ def grille_holes(z0, h):
 
 # ---------------- grille cover (grey) ----------------
 def make_grille():
+    """Grey top cover. It also holds the speaker down: 4 x M3 x 8 screws through the corners."""
     gw, gd = BODY_W - 2 * GRILLE_INSET - 2 * GRILLE_GAP, BODY_D - 2 * GRILLE_INSET - 2 * GRILLE_GAP
     plate = rrect(gw, gd, BODY_R - GRILLE_INSET / 2 - GRILLE_GAP).extrude(GRILLE_T)
-    return plate - grille_holes(-1, GRILLE_T + 2)
+    plate -= grille_holes(-1, GRILLE_T + 2)
+    for x, y in GRILLE_SCREWS:
+        plate -= cyl(x, y, -1, GRILLE_T + 2, SCREW_HOLE_D)
+        plate -= cyl(x, y, GRILLE_T - 1.0, 2, 6.0)     # shallow seat so the screw heads sit low
+    return plate
+
+def make_bezel():
+    """Ring that clamps a passive radiator to the outside of a side wall (print 2). Flat side down to print."""
+    ring = cyl(0, 0, 0, BEZEL_T, BEZEL_OD) - cyl(0, 0, -1, BEZEL_T + 2, BEZEL_ID)
+    ring -= cyl(0, 0, -1, RAD_FRAME_T / 2 + 1, RAD_D + 0.6)           # pocket for the other half of the frame
+    import math
+    for a in (45, 135, 225, 315):
+        ring -= cyl(BEZEL_SCREW_R * math.cos(math.radians(a)), BEZEL_SCREW_R * math.sin(math.radians(a)), -1, BEZEL_T + 2, SCREW_HOLE_D)
+    return ring
 
 # ---------------- base ----------------
 def make_base(power="battery"):
@@ -172,11 +247,15 @@ def make_base(power="battery"):
     inside = cavity.translate((0, BASE_CY, 0))
     back = BASE_CY + BASE_D / 2
     if power == "dc":     # round DC jack instead of the USB-C charge port
-        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, USB_Z))
+        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, DC_JACK_Z))
     else:
-        base -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, back - WALL - 1, back + 1, USB_Z - USB_H / 2, USB_Z + USB_H / 2)
-    base -= box(SWITCH_X - SWITCH_W / 2, SWITCH_X + SWITCH_W / 2, back - WALL - 1, back + 1,
+        base -= slot_y(USB_X, back, USB_Z, USB_W, USB_H)
+    base -= slot_y(ESP_USB_X, back, ESP_USB_Z, ESP_USB_W, ESP_USB_H)       # ESP32's USB-C, for firmware updates
+    right = BASE_W / 2
+    base -= box(right - WALL - 1, right + 1, SWITCH_Y - SWITCH_W / 2, SWITCH_Y + SWITCH_W / 2,
                 SWITCH_Z - SWITCH_H / 2, SWITCH_Z + SWITCH_H / 2)
+    for x, y in MAIN_POSTS:                                       # posts the main board screws onto
+        base += cyl(x, y, FLOOR_T - 0.5, MAIN_POST_H + 0.5, MAIN_POST_D) - cyl(x, y, FLOOR_T - 0.6, MAIN_POST_H + 1, MAIN_POST_PILOT)
     for x, y in BASE_BOSS:
         base += cyl(x, y, 0, BASE_H, BOSS_D) ^ inside
         base -= cyl(x, y, -1, BASE_H + 2, SCREW_HOLE_D)          # screw passes straight through
@@ -196,7 +275,10 @@ def make_lid():
         lid -= box(x - MX_HOLE / 2, x + MX_HOLE / 2, CONTROLS_Y - MX_HOLE / 2, CONTROLS_Y + MX_HOLE / 2, -1, LID_T + 1)
     # Back key: pill-shaped hole
     lid -= rrect(BACK_W + BACK_GAP, BACK_L + BACK_GAP, (BACK_W + BACK_GAP) / 2 - 0.01).extrude(LID_T + 2).translate((BACK_X, BACK_Y, -1))
-    lid -= cyl(ENC_X, ENC_Y, -1, LID_T + 2, ENC_HOLE_D)
+    lid -= box(ENC_X - ENC_HOLE / 2, ENC_X + ENC_HOLE / 2, ENC_Y - ENC_HOLE / 2, ENC_Y + ENC_HOLE / 2, -1, LID_T + 1)
+    for x, y in LED_HOLES:
+        lid -= cyl(x, y, -1, LID_T + 2, LED_HOLE_D)
+    lid -= cyl(LDR_X, LDR_Y, -1, LID_T + 2, LDR_HOLE_D)
     for x, y in BODY_BOSS:
         lid -= cyl(x, y, -1, LID_T + 2, SCREW_HOLE_D)
     # rim that drops inside the base walls, so lid and base line up and can't slide
@@ -206,16 +288,16 @@ def make_lid():
     rim = rim.extrude(LID_RIM_H).translate((0, BASE_CY, -LID_RIM_H))
     for x, y in BASE_BOSS:                                      # make room for the base's screw posts
         rim -= cyl(x, y, -LID_RIM_H - 1, LID_RIM_H + 2, BOSS_D + 0.6)
+    rim -= box(-BASE_W, BASE_W, -BASE_D, -37.5, -LID_RIM_H - 1, 1)  # no rim over the keypad board (it runs wall to wall)
     lid += rim
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
-    # Supports under the lid that hold the keypad perfboard: its top face sits MX_BELOW under the lid's top.
+    # Two posts under the lid hold the keypad board (M2 x 6 screws from below). Its top face sits MX_BELOW under
+    # the lid's top, which is what MX switches need. The switches clip into the lid too, so it is a firm sandwich.
     drop = MX_BELOW - LID_T
-    for x in (-27.0, 10.0):
-        y = -41.5
-        lid += cyl(x, y, -drop, drop, 5) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
-    lid += box(-34.0, 12.0, -64.0, -62.5, -drop, 0)       # front rib (stops short of the Back key)
+    for x, y in KEYPAD_POSTS:
+        lid += cyl(x, y, -drop, drop, 4) - cyl(x, y, -drop - 1, drop + 0.5, 1.8)   # M2 screw pilot
     return lid
 
 # ---------------- keycaps ----------------
@@ -232,7 +314,7 @@ def make_keycap(size=KEY_CAP):
 
 def make_keycap_back():
     """Orange pill for the Back key. A flange under the lid keeps it from falling out."""
-    board_top = LID_T - MX_BELOW                     # perfboard top, in lid coordinates
+    board_top = LID_T - MX_BELOW                     # keypad board top, in lid coordinates
     plunger_top = board_top + BACK_TACT_H
     z0 = -1.2                                        # flange sits just under the lid
     z1 = plunger_top + 1.5                           # cap top
@@ -242,6 +324,21 @@ def make_keycap_back():
                     BACK_Y + TACT_BODY / 2 + 0.3, z0 - 1, board_top + TACT_BODY_H + 0.3)
     socket = cyl(BACK_X, BACK_Y, z0 - 1, plunger_top - z0 + 1, TACT_PLUNGER_D + 0.3)
     return (pill + flange - body_room - socket).translate((-BACK_X, -BACK_Y, 0))
+
+# ---------------- knob (printed, so you don't have to buy a metal cap) ----------------
+KNOB_D, KNOB_H = 15.0, 12.0
+SHAFT_D, SHAFT_FLAT, SHAFT_DEPTH = 6.2, 4.7, 9.0   # EC11 D-shaft: 6 mm round with a flat at 4.5 mm (+0.2 to fit)
+
+def make_knob():
+    """Knob with grip ridges and a D-shaped hole underneath. Print it upside down (flat top on the bed), no supports."""
+    knob = cyl(0, 0, 0, KNOB_H, KNOB_D)
+    ridges = [cyl((KNOB_D / 2) * np.cos(a), (KNOB_D / 2) * np.sin(a), 1.5, KNOB_H, 1.6)
+              for a in np.linspace(0, 2 * np.pi, 18, endpoint=False)]
+    knob -= Manifold.batch_boolean(ridges, OpType.Add)
+    d_hole = cyl(0, 0, -1, SHAFT_DEPTH + 1, SHAFT_D) - box(-5, 5, SHAFT_FLAT - SHAFT_D / 2, 5, -2, SHAFT_DEPTH + 2)
+    knob -= d_hole
+    knob -= cyl(0, 0, KNOB_H - 0.6, 1, 2.0)        # small dot on top shows where the knob points
+    return knob
 
 # ---------------- export ----------------
 def save(m, path):
@@ -261,6 +358,8 @@ if __name__ == "__main__":
     save(make_base("dc"), os.path.join(out, "base_dc.stl"))          # plug-in version: print this one instead
     total += save(make_lid(), os.path.join(out, "lid.stl"))
     total += save(make_grille(), os.path.join(out, "grille.stl"))
+    total += 2 * save(make_bezel(), os.path.join(out, "bezel.stl"))
     total += 3 * save(make_keycap(), os.path.join(out, "keycap.stl"))
     total += save(make_keycap_back(), os.path.join(out, "keycap_back.stl"))
+    total += save(make_knob(), os.path.join(out, "knob.stl"))
     print(f"Total plastic, roughly: {total:.0f} g")

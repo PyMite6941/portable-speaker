@@ -34,6 +34,12 @@ jobs:
       - name: Bass and treble maths
         working-directory: firmware/tests
         run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_eq.cpp ../desk_speaker/eq.cpp -o test_eq && ./test_eq
+      - name: Power saving decisions
+        working-directory: firmware/tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_power.cpp ../desk_speaker/power_logic.cpp -o test_power && ./test_power
+      - name: Clock chip date maths
+        working-directory: firmware/tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_rtc.cpp ../desk_speaker/rtc_math.cpp -o test_rtc && ./test_rtc
 
   case:
     runs-on: ubuntu-latest
@@ -89,3 +95,33 @@ jobs:
           path: |
             erc*.rpt
             speaker*.pdf
+
+  boards:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:8.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Design rules check (DRC), keypad board
+        run: kicad-cli pcb drc --severity-error --exit-code-violations -o drc_keypad.rpt hardware/pcb/keypad.kicad_pcb || (cat drc_keypad.rpt; exit 1)
+      - name: Design rules check (DRC), main board
+        run: kicad-cli pcb drc --severity-error --exit-code-violations -o drc_main.rpt hardware/pcb/main.kicad_pcb || (cat drc_main.rpt; exit 1)
+      - name: Boards match the schematic
+        run: |
+          kicad-cli sch export netlist -o speaker.net hardware/kicad/speaker.kicad_sch
+          python3 hardware/pcb/check_nets.py speaker.net
+      - name: Export Gerbers and drill files (fresh copy from KiCad 8, to compare with the zips in the repo)
+        run: |
+          for b in keypad main; do
+            mkdir -p fab/$b
+            kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o fab/$b/ hardware/pcb/$b.kicad_pcb
+            kicad-cli pcb export drill -o fab/$b/ hardware/pcb/$b.kicad_pcb
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boards
+          path: |
+            drc_*.rpt
+            fab/

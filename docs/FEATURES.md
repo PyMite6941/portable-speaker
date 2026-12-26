@@ -1,4 +1,4 @@
-# What the firmware does now (v0.3)
+# What the firmware does now (v0.4)
 
 Compiled by GitHub Actions for both screens (ILI9341 and ST7789). **Not run on real hardware yet**: when the parts
 arrive, expect some fixing. The alarm and bass/treble maths are tested on a computer (`firmware/tests/`).
@@ -8,12 +8,12 @@ arrive, expect some fixing. The alarm and bass/treble maths are tested on a comp
 |---|---|---|
 | Home | Big clock + date, next alarm, countdown to the next event, latest message or the song playing | volume |
 | Music | Title, artist, album, a progress bar that moves every second, volume | volume |
-| Sound | Bass, Treble, Key lights, and a live curve of what they do | press = next row, turn = change |
+| Sound and screen | Bass, Treble, Key lights, Brightness (Auto or 10-100%), and a live curve of the sound | press = next row, turn = change |
 | Alarms | Up to 10 alarms (time, days, label) | turn = choose, press = on/off |
 | Events | Coming events with "in 3 days" countdowns, plus reminders | turn = choose, press = mark reminder done |
 | Messages | Notes you typed on the phone web page (newest first). Opening the page marks them read | |
 | Backgrounds | 7 themes drawn by maths: **Studio** (white/orange/grey, default), Sunset, Night sky, Retro grid, Ocean, Paper, Aurora | turn = change, press = keep |
-| Info | Bluetooth status, Wi-Fi status, the web page address, extender devices, battery % (or "Plug-in power") | |
+| Info | Bluetooth status (and whether new phones can find it), Wi-Fi status, the web page address, extender devices, battery % (or "Plug-in power"), clock chip, light level, PIN on/off | press = pairing mode for 2 minutes, hold = clear the web PIN |
 
 ## Keys
 | Key | Press | Hold |
@@ -48,8 +48,31 @@ The 4 key lights glow orange, flash white when you press a key and pulse when an
 
 For scripts: `curl -d "api=1" -d "text=Dinner at 7" http://deskspeaker.local/msg` posts a message and answers `ok`.
 
-**Security, YOUR TURN:** anyone on your Wi-Fi can open the page. Add a PIN (a form field checked on every POST)
-before you take it to school or share the Wi-Fi.
+**Web page PIN:** in Settings, set a 4-8 digit PIN. After that the page asks for it, and every change needs it
+(scripts add `-d "pin=1234"`). After 5 wrong tries it locks for 60 s. Forgot it? On the speaker, go to the Info page
+and hold the knob: the PIN is cleared.
+
+## Clock chip (DS3231)
+The speaker keeps the time with its own coin cell, so alarms work with no Wi-Fi and after the power is cut.
+When Wi-Fi time (NTP) arrives, the clock chip is set from it. The date maths is tested on a computer
+(`firmware/tests/test_rtc.cpp`, years 2025-2099).
+
+## Night dimming
+The screen light runs from GPIO 2 (PWM), and a light sensor behind the keys reads the room (GPIO 39).
+In Auto, the screen gets dimmer in a dark room and brighter in daylight (it follows the light smoothly, not jumping).
+It goes to full brightness when an alarm rings. Pick a fixed level on the Sound and screen page or the web page.
+
+## Power saving (`POWER.md`)
+- Screen light drops to a quarter after 30 s without a key, and switches off after 2 minutes when no music plays.
+  Volume and Play work straight away with the screen off; the knob and Back first just wake the screen.
+- Key lights go off with the screen. The CPU runs at 160 MHz instead of 240.
+- Battery version: a pop-up at about 10% left, and deep sleep after 20 minutes unused (no music, no phone, no key).
+  Press Play to wake it. It wakes itself 1 minute before the next alarm or reminder.
+- All the times are in `config.h` (`SCREEN_DIM_AFTER_S`, `SCREEN_OFF_AFTER_S`, `AUTO_OFF_MIN`).
+
+## Bluetooth pairing lock
+New phones can only find the speaker in pairing mode: press the knob on the Info page (2 minutes, with a countdown).
+A phone that paired before reconnects any time. With no phone paired yet, it stays findable so you can set it up.
 
 ## Wi-Fi extender
 Tick "Wi-Fi extender" in Settings and give it a password (8+ characters). After a restart the speaker makes a second

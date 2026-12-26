@@ -1,0 +1,22 @@
+{
+  "keypad": {
+    "size_mm": [
+      80.1,
+      26.1
+    ],
+    "tracks": 376,
+    "vias": 25,
+    "unrouted": [],
+    "drc_errors": 0
+  },
+  "main": {
+    "size_mm": [
+      43.7,
+      92.1
+    ],
+    "tracks": 388,
+    "vias": 43,
+    "unrouted": [],
+    "drc_errors": 0
+  }
+}

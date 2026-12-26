@@ -1,6 +1,7 @@
 #include "leds.h"
 #include "config.h"
 #include "app.h"
+#include "power.h"
 #include <Adafruit_NeoPixel.h>
 
 namespace leds {
@@ -30,7 +31,7 @@ void loop() {
       int wave = (now / 4) % 512;           // 0..511, up then down
       int level = wave < 256 ? wave : 511 - wave;
       c = strip.Color(level, level * 110 / 255, level * 30 / 255);   // pulsing orange
-    } else if (app.keyLights) {
+    } else if (app.keyLights && !power::screenIsOff()) {
       c = (int32_t)(flashUntil[i] - now) > 0 ? strip.Color(255, 255, 255)
                                              : strip.Color(240, 110, 30);   // house orange
     }

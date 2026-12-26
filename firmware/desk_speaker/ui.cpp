@@ -1,3 +1,4 @@
+#include "power.h"
 #include "ui.h"
 #include "app.h"
 #include "config.h"
@@ -5,6 +6,8 @@
 #include "audio_ctrl.h"
 #include "net.h"
 #include "eq.h"
+#include "rtc.h"
+#include "backlight.h"
 #include <math.h>
 #include <SPI.h>
 #include <Adafruit_GFX.h>
@@ -275,18 +278,22 @@ static void dbSlider(int x, int y, int w, int value) {
 
 static void drawSound() {
   card(8, 8, 224, 298);
-  text("Sound", 18, 32, SMALL, ACC());
-  const char* names[] = {"Bass", "Treble", "Key lights"};
-  int values[] = {app.bass, app.treble, app.keyLights};
-  for (int i = 0; i < 3; i++) {
-    int y = 50 + i * 52;
-    if (i == app.selected) tft.drawRoundRect(14, y, 212, 46, 8, ACC());   // which row the knob changes
-    text(names[i], 24, y + 20, SMALL, TXT());
+  text("Sound and screen", 18, 32, SMALL, ACC());
+  const char* names[] = {"Bass", "Treble", "Key lights", "Brightness"};
+  int values[] = {app.bass, app.treble, app.keyLights, app.brightness};
+  const int rowY[] = {42, 88, 134, 166};
+  const int rowH[] = {42, 42, 28, 28};
+  for (int i = 0; i < 4; i++) {
+    int y = rowY[i];
+    if (i == app.selected) tft.drawRoundRect(14, y, 212, rowH[i], 8, ACC());   // which row the knob changes
+    text(names[i], 24, y + 19, SMALL, TXT());
     if (i < 2) {
-      text((values[i] > 0 ? "+" : "") + String(values[i]) + " dB", 216, y + 20, SMALL, TXT(), RIGHT);
-      dbSlider(30, y + 30, 180, values[i]);
+      text((values[i] > 0 ? "+" : "") + String(values[i]) + " dB", 216, y + 19, SMALL, TXT(), RIGHT);
+      dbSlider(30, y + 27, 180, values[i]);
+    } else if (i == 2) {
+      text(app.keyLights ? "On" : "Off", 216, y + 19, SMALL, TXT(), RIGHT);
     } else {
-      text(app.keyLights ? "On" : "Off", 216, y + 20, SMALL, TXT(), RIGHT);
+      text(app.brightness == 0 ? "Auto" : String(app.brightness) + "%", 216, y + 19, SMALL, TXT(), RIGHT);
     }
   }
   // The curve: how loud each pitch comes out, from 50 Hz (left) to 16 kHz (right)
@@ -322,14 +329,19 @@ static void drawInfo() {
   card(8, 8, 224, 298);
   text("Speaker info", 18, 32, SMALL, ACC());
   audio::NowPlaying n = audio::snapshot();
-  text("Bluetooth: " + String(n.connected ? "phone connected" : "waiting"), 18, 60, SMALL, TXT());
-  text("Name: " BT_NAME, 18, 82, SMALL, TXT());
+  text("Bluetooth " BT_NAME ": " + String(n.connected ? "connected" : "waiting"), 18, 56, SMALL, TXT());
+  if (audio::pairing()) {
+    uint32_t s = audio::pairingLeftMs() / 1000;
+    text("Pairing on: " + String(s / 60) + ":" + two(s % 60) + " left", 18, 78, SMALL, ACC());
+  } else {
+    text("New phones: hidden (press knob)", 18, 78, SMALL, TXT());
+  }
   String st = net::status();
-  text(fit(st, SMALL, 204), 18, 116, SMALL, TXT());
-  text("Web page:", 18, 150, SMALL, ACC());
+  text(fit(st, SMALL, 204), 18, 104, SMALL, TXT());
+  text("Web page:", 18, 130, SMALL, ACC());
   String addr = net::webAddress();
-  int y = 172;
-  while (addr.length() && y < 260) {           // wrap the address over a few lines
+  int y = 152;
+  while (addr.length() && y < 240) {           // wrap the address over a few lines
     String part = fit(addr, SMALL, 204);
     if (part.endsWith("...")) part = part.substring(0, part.length() - 3);
     text(part, 18, y, SMALL, TXT());
@@ -337,10 +349,11 @@ static void drawInfo() {
     addr.trim();
     y += 22;
   }
+  text(String(rtc::present() ? "Clock chip OK" : "No clock chip") + "  light " + String(backlight::lightPercent()) + "%" +
+       (app.webPin.length() ? "  PIN on" : ""), 18, 260, SMALL, TXT());
   if (app.extender) text("Extender: " + String(net::extenderClients()) + " devices", 18, 282, SMALL, TXT());
 #if defined(POWER_BATTERY)
-  int mv = analogReadMilliVolts(PIN_BATT) * 2;           // 100k/100k divider halves the cell voltage
-  int pct = constrain(map(mv, 3300, 4150, 0, 100), 0, 100);
+  int pct = power::batteryPct();                         // power.cpp reads and smooths the cell voltage
   text("Battery " + String(pct) + "%", 222, 282, SMALL, pct < 15 ? bg::rgb(220, 60, 40) : TXT(), RIGHT);
 #else
   text("Plug-in power", 222, 282, SMALL, TXT(), RIGHT);
@@ -432,6 +445,7 @@ void loop() {
   // once a second: move the song progress bar
   if (now - lastSecondMs >= 1000) {
     lastSecondMs = now;
+    if (app.page == PAGE_INFO && audio::pairing() && !popupActive) app.redrawAll = true;   // countdown
     if (app.page == PAGE_MUSIC && !popupActive) {
       audio::NowPlaying n = audio::snapshot();
       if (n.connected) drawMusicProgress(n);
