@@ -64,7 +64,7 @@ boards, 1000 uF capacitor, headers and sockets, 12 jumper wires, slide switch.
 **Plug-in version adds:** DC-022 panel jack (5.5 x 2.1 mm), MP1584 step-down board, 1.1 A PTC fuse, SS34 diode,
 100 uF 25 V capacitor, 12 V 1 A adapter.
 
-**Hardware:** 4 x M3 x 35 screws, 4 x M3 heat-set inserts, 2 x M2 x 6 screws, 4 rubber feet, foam tape, hot glue,
+**Hardware:** 4 x M3 x 35 and 12 x M3 x 8 screws, 16 x M3 heat-set inserts, 6 x M2 x 6 and 2 x M3 x 8 self-tapping screws, 4 rubber feet, 1 mm foam tape, a JST-XH 2-pin plug,
 heat-shrink, insulating tape.
 
 **Tools:** 3D printer, soldering iron, multimeter, small screwdrivers, side cutters, hot glue gun, computer with
@@ -124,10 +124,11 @@ Build it on a breadboard or loose wires first, and test, before anything goes in
 1. Melt the 4 heat-set inserts into the body's corner posts with the soldering iron at about 220 °C.
 2. Push the 3 switches into the lid, then solder the keypad board onto their pins so they line up. Screw the
    board to the two posts with M2 screws. Push the printed knob onto the knob shaft.
-3. Glue the speaker into its ring under the grille with a thin bead of hot glue all round. Fit the two passive radiators
-   into the rings inside the side holes with foam tape all round. Pass the speaker wire through the floor hole and fill it with hot glue.
+3. Melt in the 16 M3 inserts. Speaker: foam ring in the top pocket, lead down through the box and out of the floor hole,
+   speaker face up on the foam, grille on top with 4 x M3 x 8 screws. Radiators: foam ring, radiator, grey bezel ring
+   with 4 x M3 x 8 screws on each side. Nothing is glued, so every part comes out again.
    The box must be airtight or the bass is lost.
-4. Slide the screen up into its rails from below, glass towards the window. Glue the grey grille cover into the top recess.
+4. Slide the screen up into its rails from below, glass towards the window. The grille is already on (step 3).
 5. In the base: main board on its 4 posts (M2 screws), ESP32 in its sockets with USB-C at the back hole. Battery
    version: holder left of the main board, charger with its port in the left back cut-out. Slide switch in the
    right side wall. Power wires to J2, screen to J7, jumper wires J1 to J1.
@@ -159,6 +160,10 @@ Events and reminders, Messages, Backgrounds (7 themes, Studio is the default), I
 **Phone web page:** type a message to the screen, add alarms (time, days, label), reminders (date, time, text) and
 events (date, title), pick a background, set bass and treble, change Wi-Fi settings and the Wi-Fi extender.
 
+**Saving power:** the screen dims after 30 seconds and goes dark after 2 minutes when no music plays. Volume and Play
+still work; the knob or Back wakes the screen. The battery version switches itself off after 20 minutes unused:
+press Play to wake it. Alarms still ring, because it wakes itself a minute before.
+
 **Pairing a new phone:** go to the Info page and press the knob. For 2 minutes new phones can find DeskSpeaker.
 
 **Web page PIN:** set a 4-8 digit PIN in Settings. Forgot it? On the Info page, hold the knob to clear it.
@@ -179,7 +184,9 @@ a second Wi-Fi called DeskSpeaker-Extender. Expect a few Mb/s, and music may stu
 | Problem | Try this |
 |---|---|
 | Screen stays white | check CS, DC and RESET wires; check SCREEN_ILI9341 / SCREEN_ST7789 matches your screen |
-| No sound | check the 3 amp wires (25, 26, 22) and that the phone is connected; turn the volume up on both |
+| No sound | check the 3 amp wires (25, 26, 22), the speaker plug on the amp, and that the phone is connected; turn the volume up on both |
+| Screen dark, speaker seems off | press Play: it was in auto-off or the battery was empty (charge it) |
+| Buzz or rattle on bass | tighten the grille and the radiator ring screws a little, in a cross pattern |
 | Crackle on loud bass | lower the Bass on the Sound page; battery version: charge it, or lower VOLUME_MAX |
 | Speaker restarts on loud songs | the power board can't keep up: battery version, charge it; check the 1000 uF capacitor |
 | Keys do nothing | check the key wires and the shared GND on the keypad board |

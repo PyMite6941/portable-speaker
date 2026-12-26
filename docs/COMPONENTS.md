@@ -34,6 +34,18 @@ Order steps: `ORDER_PCBWAY.md`.
 | **Speaker driver, 2" (52 mm), 4 ohm, 5 W, full range** | 1 | needs a magnet, a copper voice coil and a paper or plastic cone glued with a rubber edge |
 | **Passive radiator, 40 mm round** (one per side wall, like JBL-style speakers) | 2 | a weighted cone with a rubber edge that bends a few mm thousands of times a second; printed plastic would crack or buzz |
 
+### The speaker to use
+**mikroelec "Speaker 4 ohm 5 W 2 inch (52 mm), red"**, ฿60, listed as ready to ship on 26 Dec 2026:
+https://www.mikroelec.com/product/2743/speaker-4ohm-5w-2inch-red
+- 4 ohm suits the amp: the MAX98357A gives about 3 W into 4 ohm at 5 V (only 1.8 W into 8 ohm).
+- 5 W rating is above the 3 W the amp can give, so it never gets pushed past its limit.
+- Its metal frame is round, 52 mm. The shop doesn't list its depth or the frame's thickness, so measure them when it
+  arrives and set `DRIVER_D` and `DRIVER_FLANGE_T` in `case/case.py`.
+
+**How it goes in (no glue):** take the grille off the top (4 screws), drop the speaker into the round pocket face up
+on a 1 mm foam ring, plug its 2-pin lead through the floor hole, and screw the grille back on. The grille presses the
+frame onto the foam, which seals the box. To swap the speaker, undo 4 screws and unplug one plug.
+
 ### Brain, sound chip, power
 | Part | Count | Notes |
 |---|---|---|
@@ -59,12 +71,15 @@ Order steps: `ORDER_PCBWAY.md`.
 ### Holding it together
 | Part | Count |
 |---|---|
-| M3 x 35 mm screws | 4 |
-| M3 heat-set inserts | 4 |
-| M2 x 6 self-tapping screws | 6 |
+| M3 x 35 mm screws (base + lid + body, into the body's corner posts) | 4 |
+| M3 x 8 mm screws (4 for the grille, which also holds the speaker; 8 for the 2 radiator rings) | 12 |
+| M3 heat-set inserts (4 corner posts, 4 grille, 8 radiator rings) | 16 |
+| M2 x 6 self-tapping screws (main board 4, keypad board 2) | 6 |
+| M3 x 8 self-tapping screws through the battery holder's own holes into the floor | 2 |
+| JST-XH 2-pin plug + header (speaker plug on the amp) | 1 pair |
 | Rubber feet | 4 |
 | 12 female-female jumper wires (keypad cable), some 22 AWG wire, heat-shrink | 1 set |
-| Foam tape (seals the radiators and the speaker box) | 1 strip |
+| 1 mm foam tape: a ring under the speaker's rim and under each radiator frame (seals the box) | 1 strip |
 
 ## 4. Could move from "bought" onto the circuit board later
 PCBWay can also **solder parts onto the boards for you** (their "PCB Assembly" service). With that, the ESP32 module,

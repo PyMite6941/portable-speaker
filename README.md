@@ -22,6 +22,7 @@ Details and controls: `docs/FEATURES.md`.
 |---|---|
 | `docs/DeskSpeaker_Manual.pdf` | The printable manual (source: `docs/manual/MANUAL.md`) |
 | `docs/POWER_OPTIONS.md` | Battery or plug-in: ratings, scores, plug-in parts and wiring |
+| `docs/POWER.md` | How power reaches the speaker, power use, battery life, auto-off |
 | `docs/COMPONENTS.md` | Every component and where it comes from: buy, PCBWay or your 3D printer |
 | `docs/PARTS.md` | Parts list with Thai shop links and prices |
 | `docs/WIRING.md` | Pin table, power chain, keypad cable |

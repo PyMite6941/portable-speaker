@@ -46,8 +46,8 @@ if it will live in the sun.
 | M3 heat-set insert, brass, about 5 mm long, 4.6 mm outside | 4 (+4 spare) | Melted into the body's corner posts. Metal threads: you can open and close the case many times | ~฿60 for 50, UNCHECKED (Lazada/Shopee "heat set insert M3") |
 | M2 x 6 mm self-tapping screw | 6 | 2 hold the keypad board on the posts under the lid, 4 hold the main board on the floor posts | ~฿15, UNCHECKED |
 | Rubber feet, stick-on, 10 mm round | 4 | Grip on the desk, stop buzzing | ~฿20, UNCHECKED |
-| Foam tape, 1-2 mm | a strip | Seals the 2 passive radiators against the side walls | ~฿20, UNCHECKED |
-| Hot glue | | Seals the wire hole in the speaker box, holds wires | you probably have it |
+| Foam tape, 1 mm | a strip | Rings under the speaker rim and the 2 radiator frames: seals the box | ~฿20, UNCHECKED |
+| Blu-tack or hot glue | | Seals the thin speaker lead where it leaves the box (peels off) | you probably have it |
 | Kapton or electrical tape | | Insulates the battery holder and boards from each other | ~฿20, UNCHECKED |
 | 12 female-female jumper wires, 10 cm | 1 set | Keypad board to main board (J1 to J1) | ~฿20, UNCHECKED |
 | Heat-shrink tube | a few | Covers solder joints on the battery wires | ~฿20, UNCHECKED |
@@ -69,19 +69,28 @@ the body, and the M3 screws will cut their own thread into the plastic (fine for
    knob first, then the 12-pin plug from the BOTTOM. Push the 3 mechanical switches through the lid's key holes, lay
    the board on their pins and solder them, so they line up perfectly. Screw the board to the two lid posts (M2).
 3. **Knob**: the knob's body pokes up through the square hole; push the printed knob (`knob.stl`) onto the shaft.
-4. **Speaker box (body)**: driver face-up under the grille, sitting in its ring. A thin bead of hot glue all round
-   the frame makes it airtight. Each passive radiator goes into the ring inside its side hole, cone facing out, with foam tape all round
-   the frame, then hot glue at a few points. Speaker wire through the hole in the box floor, then **fill the hole with hot glue**.
-5. **Screen**: slide the board up into its rails from below, glass towards the window.
-6. **Grille cover**: glue the grey cover into the recess on top. Check the holes line up before the glue sets.
-7. **Base**: main board on its 4 floor posts (M2 screws), ESP32 plugged into its sockets with the USB-C at the back
+4. **Inserts**: melt the 16 M3 inserts in (section 5): 4 in the body's bottom corner posts, 4 in the top around the
+   grille recess, 4 in each side wall around the radiator holes.
+5. **Speaker (from the top, no glue)**: stick a 1 mm foam ring in the round pocket on top, feed the speaker's 2-pin
+   lead down through the box and out of the floor hole, and set the speaker face up on the foam. Lay the grey grille
+   on top and screw it down with 4 x M3 x 8. Seal the floor hole round the thin lead with a little blu-tack or hot glue
+   (it peels off). The plug stays outside the box, so the body can be lifted off later.
+6. **Radiators (from the outside)**: foam ring in each side wall's round pocket, radiator frame on it, cone facing
+   out, then a grey bezel ring on top with 4 x M3 x 8. Tighten in a cross pattern so the frame sits flat.
+7. **Screen**: slide the board up into its rails from below, glass towards the window.
+8. **Base**: main board on its 4 floor posts (M2 screws), ESP32 plugged into its sockets with the USB-C at the back
    hole. Battery version: holder on the left of the main board, running front to back; charger/booster at the
    back-left with its USB-C in the left back cut-out. Slide switch in the right side wall. Wires to the main board's
-   J2 (5V, GND, BAT+), the screen to J7, the speaker to the amp, the 12 jumper wires from J1 to the keypad's J1.
-8. **Test everything with the case open**: Bluetooth music, every key, knob, key lights, screen, charging.
-9. **Close it**: lid on the base (its rim drops inside the base walls), body on the lid, then the 4 M3 x 35 screws
+   J2 (5V, GND, BAT+), the screen to J7, the speaker plug onto the amp's 2-pin header, the 12 jumper wires from J1 to
+   the keypad's J1. Battery holder: 2 x M3 x 8 self-tapping screws through its own holes into the floor.
+9. **Test everything with the case open**: Bluetooth music, every key, knob, key lights, screen, charging.
+10. **Close it**: lid on the base (its rim drops inside the base walls), body on the lid, then the 4 M3 x 35 screws
    from underneath into the inserts. Tighten until snug: over-tightening cracks PLA.
-10. Rubber feet in the 4 round seats under the base.
+11. Rubber feet in the 4 round seats under the base.
+
+Everything above comes apart with a screwdriver. The only things not screwed are the screen (it slides in its rails
+and the lid holds it), the keycaps and knob (push-on), and the charger or step-down board, which sit on foam tape
+until you measure yours (tell me its size and a screw clip can be added).
 
 ## Plug-in version differences
 - Print `base_dc.stl` instead of `base.stl`. The DC jack screws into the round hole in the back (8.2 mm; check your

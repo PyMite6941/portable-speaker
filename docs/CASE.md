@@ -81,3 +81,12 @@ Print a small test first: just the lid, to check key and knob holes, before prin
 Measure before printing, in addition to the list above: your switch's fit in the lid test print, the 52 mm driver's
 real frame size (`DRIVER_D`), the radiator size, and the protected 18650's length in its holder.
 Printing and assembly steps: `docs/ASSEMBLY.md`.
+
+## Version 0.5 (screws everywhere, side radiators)
+- **Speaker drops in from the top**: round pocket (`DRIVER_D`, `DRIVER_FLANGE_T`, `DRIVER_GASKET_T`) and a 48 mm hole for
+  its magnet. The grey grille (now 2 mm) screws down with 4 x M3 x 8 into inserts and clamps the speaker. No glue.
+  (Before this, the speaker had to go inside a box that was closed on all sides, which couldn't be assembled.)
+- **Two passive radiators**, one per side wall, fitted from outside: 34 mm hole, shallow pocket for the 40 mm frame,
+  a grey bezel ring (`bezel.stl`, print 2) with 4 x M3 x 8 each into inserts in thick pads inside the wall.
+- **Knob** is printed (`knob.stl`).
+- Speaker box is about 330 ml of air.

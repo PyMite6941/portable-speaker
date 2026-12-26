@@ -62,6 +62,14 @@ The screen light runs from GPIO 2 (PWM), and a light sensor behind the keys read
 In Auto, the screen gets dimmer in a dark room and brighter in daylight (it follows the light smoothly, not jumping).
 It goes to full brightness when an alarm rings. Pick a fixed level on the Sound and screen page or the web page.
 
+## Power saving (`POWER.md`)
+- Screen light drops to a quarter after 30 s without a key, and switches off after 2 minutes when no music plays.
+  Volume and Play work straight away with the screen off; the knob and Back first just wake the screen.
+- Key lights go off with the screen. The CPU runs at 160 MHz instead of 240.
+- Battery version: a pop-up at about 10% left, and deep sleep after 20 minutes unused (no music, no phone, no key).
+  Press Play to wake it. It wakes itself 1 minute before the next alarm or reminder.
+- All the times are in `config.h` (`SCREEN_DIM_AFTER_S`, `SCREEN_OFF_AFTER_S`, `AUTO_OFF_MIN`).
+
 ## Bluetooth pairing lock
 New phones can only find the speaker in pairing mode: press the knob on the Info page (2 minutes, with a countdown).
 A phone that paired before reconnects any time. With no phone paired yet, it stays findable so you can set it up.

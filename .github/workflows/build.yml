@@ -34,6 +34,9 @@ jobs:
       - name: Bass and treble maths
         working-directory: firmware/tests
         run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_eq.cpp ../desk_speaker/eq.cpp -o test_eq && ./test_eq
+      - name: Power saving decisions
+        working-directory: firmware/tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_power.cpp ../desk_speaker/power_logic.cpp -o test_power && ./test_power
       - name: Clock chip date maths
         working-directory: firmware/tests
         run: g++ -std=c++17 -Wall -Wextra -Werror -I../desk_speaker test_rtc.cpp ../desk_speaker/rtc_math.cpp -o test_rtc && ./test_rtc
