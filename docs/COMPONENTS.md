@@ -62,7 +62,7 @@ frame onto the foam, which seals the box. To swap the speaker, undo 4 screws and
 |---|---|---|
 | MX-style mechanical switches | 3 | keypad |
 | 6 x 6 mm tact switch, 9.5 mm tall | 1 | keypad |
-| EC11 rotary encoder with push (6 mm D-shaft) | 1 | keypad |
+| EC11 rotary encoder with push (6 mm grooved shaft; set SHAFT_TYPE = "D" in case.py for a D-shaft) | 1 | keypad |
 | WS2812B 5050 LEDs | 4 | keypad |
 | 1206 resistors 330 ohm, 3 x 10k; 10 uF capacitor; 1N4148W diode; GL5528 light sensor | 1 set | keypad |
 | 2 x 19-pin female header, pin headers (1x5, 1x9, 1x4, 2x 2x6), 3-pin screw terminal | 1 set | main |

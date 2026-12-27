@@ -17,7 +17,7 @@ Parts:
   bezel.stl       print 2: grey rings that screw over the passive radiators on the side walls
   keycap.stl      print 3 (Vol-, Play, Vol+): fits MX-style mechanical switches
   keycap_back.stl print 1 (Back): sits on a 6 x 6 mm tact switch
-  knob.stl        print 1: push-on knob for the encoder's 6 mm D-shaft (replaces a bought metal cap)
+  knob.stl        print 1: push-on knob for the encoder's 6 mm shaft, grooved or D (replaces a bought metal cap)
 
 House colours (see docs/STYLE.md): white body/base/keycaps, light grey lid and grille, orange Back key.
 """
@@ -327,7 +327,9 @@ def make_keycap_back():
 
 # ---------------- knob (printed, so you don't have to buy a metal cap) ----------------
 KNOB_D, KNOB_H = 15.0, 12.0
-SHAFT_D, SHAFT_FLAT, SHAFT_DEPTH = 6.2, 4.7, 9.0   # EC11 D-shaft: 6 mm round with a flat at 4.5 mm (+0.2 to fit)
+SHAFT_TYPE = "grooved"   # "grooved" (plum/knurled: the ฿20 mikroelec EC11 in PARTS.md) or "D" (round with a flat)
+SHAFT_D, SHAFT_FLAT, SHAFT_DEPTH = 6.2, 4.7, 9.0   # D-shaft: 6 mm round with a flat at 4.5 mm (+0.2 to fit)
+SHAFT_GROOVED_D = 6.0    # grooved shaft: a round hole the same size, so the ridges grip the plastic (press it on)
 
 def make_knob():
     """Knob with grip ridges and a D-shaped hole underneath. Print it upside down (flat top on the bed), no supports."""
@@ -335,7 +337,10 @@ def make_knob():
     ridges = [cyl((KNOB_D / 2) * np.cos(a), (KNOB_D / 2) * np.sin(a), 1.5, KNOB_H, 1.6)
               for a in np.linspace(0, 2 * np.pi, 18, endpoint=False)]
     knob -= Manifold.batch_boolean(ridges, OpType.Add)
-    d_hole = cyl(0, 0, -1, SHAFT_DEPTH + 1, SHAFT_D) - box(-5, 5, SHAFT_FLAT - SHAFT_D / 2, 5, -2, SHAFT_DEPTH + 2)
+    if SHAFT_TYPE == "D":
+        d_hole = cyl(0, 0, -1, SHAFT_DEPTH + 1, SHAFT_D) - box(-5, 5, SHAFT_FLAT - SHAFT_D / 2, 5, -2, SHAFT_DEPTH + 2)
+    else:
+        d_hole = cyl(0, 0, -1, SHAFT_DEPTH + 1, SHAFT_GROOVED_D)
     knob -= d_hole
     knob -= cyl(0, 0, KNOB_H - 0.6, 1, 2.0)        # small dot on top shows where the knob points
     return knob
