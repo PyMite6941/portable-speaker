@@ -1,0 +1,162 @@
+** Drc report for /home/claude/portable-speaker/hardware/pcb/keypad.kicad_pcb **
+** Created on 2026-12-24 10:47:25 **
+
+** Found 46 DRC violations **
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 159.9000 mm): Reference 'D1'
+    @(99.4000 mm, 160.3000 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(65.1000 mm, 140.1000 mm): Circle on F.Silkscreen
+    @(62.5000 mm, 141.2000 mm): Circle on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(92.0000 mm, 160.6000 mm): PCB Text 'J1 from below: 1 GND 2 3V3 3 5V 4 ...' on B.Silkscreen
+    @(100.0000 mm, 161.5000 mm): PCB Text 'Desk Speaker keypad v0.4' on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 161.5000 mm): PCB Text 'Desk Speaker keypad v0.4' on B.Silkscreen
+    @(92.0000 mm, 162.2000 mm): PCB Text '7 BACK 8 CLK 9 DT 10 SW 11 LED 12 ...' on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(130.8500 mm, 157.6000 mm): Reference 'J1'
+    @(132.1200 mm, 157.2000 mm): Footprint Text 'BACK' of J1
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(130.8500 mm, 157.6000 mm): Reference 'J1'
+    @(129.5800 mm, 157.2000 mm): Footprint Text 'PLAY' of J1
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(62.5000 mm, 141.2000 mm): Circle on F.Silkscreen
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(124.5000 mm, 163.7400 mm): Footprint Text '3V3' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(137.2000 mm, 163.7400 mm): Footprint Text 'LIGHT' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(127.0400 mm, 157.2000 mm): Footprint Text '5V' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(127.0400 mm, 163.7400 mm): Footprint Text 'VOL-' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(137.2000 mm, 157.2000 mm): Footprint Text 'LED' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(132.1200 mm, 163.7400 mm): Footprint Text 'CLK' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(134.6600 mm, 157.2000 mm): Footprint Text 'DT' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(129.5800 mm, 157.2000 mm): Footprint Text 'PLAY' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(132.1200 mm, 157.2000 mm): Footprint Text 'BACK' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(134.6600 mm, 163.7400 mm): Footprint Text 'SW' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(129.5800 mm, 163.7400 mm): Footprint Text 'VOL+' of J1
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)
+    Rule: board setup constraints silk text height; Severity: warning
+    @(124.5000 mm, 157.2000 mm): Footprint Text 'GND' of J1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(87.0000 mm, 142.5000 mm): Footprint LED2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(100.0000 mm, 161.5000 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(69.0000 mm, 142.5000 mm): Footprint LED1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.5000 mm, 142.5000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.0000 mm, 142.5000 mm): Footprint LED3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(108.0000 mm, 161.5000 mm): Footprint R3 330
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.5000 mm, 145.5000 mm): Footprint LED4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(68.0000 mm, 161.5000 mm): Footprint R5 10k
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.0000 mm, 152.0000 mm): Footprint SW3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(69.0000 mm, 152.0000 mm): Footprint SW1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(132.0000 mm, 148.0000 mm): Footprint ENC1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.5000 mm, 157.0000 mm): Footprint SW4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(92.0000 mm, 161.5000 mm): Footprint C2 10uF
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(84.0000 mm, 161.5000 mm): Footprint R7 10k
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(78.0000 mm, 142.5000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(124.5000 mm, 159.2000 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(76.0000 mm, 161.5000 mm): Footprint R8 10k
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(87.0000 mm, 152.0000 mm): Footprint SW2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(62.5000 mm, 141.2000 mm): Footprint R6
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 164.0000 mm): Line on Edge.Cuts
+    @(124.5000 mm, 163.7400 mm): Footprint Text '3V3' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(136.9134 mm, 163.6194 mm): Line on Edge.Cuts
+    @(137.2000 mm, 163.7400 mm): Footprint Text 'LIGHT' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 164.0000 mm): Line on Edge.Cuts
+    @(127.0400 mm, 163.7400 mm): Footprint Text 'VOL-' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 164.0000 mm): Line on Edge.Cuts
+    @(132.1200 mm, 163.7400 mm): Footprint Text 'CLK' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 164.0000 mm): Line on Edge.Cuts
+    @(134.6600 mm, 163.7400 mm): Footprint Text 'SW' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(65.0000 mm, 164.0000 mm): Line on Edge.Cuts
+    @(129.5800 mm, 163.7400 mm): Footprint Text 'VOL+' of J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(139.0000 mm, 138.0000 mm): Line on Edge.Cuts
+    @(62.5000 mm, 137.9000 mm): Reference 'R6'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(60.0000 mm, 139.0000 mm): Line on Edge.Cuts
+    @(62.5000 mm, 141.2000 mm): Circle on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
