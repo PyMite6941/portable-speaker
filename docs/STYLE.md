@@ -10,7 +10,7 @@ It is our own style (colours and shapes), not a copy of any shop speaker.
 | Light grey | 200, 197, 192 | `#c8c5c0` | Key deck (lid), grille cover, passive radiator surround, card edges, slider tracks |
 | Dark grey | 34, 34, 34 | `#222222` | Text on the screen and web page |
 | Orange | 240, 110, 30 | `#f06e1e` | Back key, highlights on screen, web page buttons, key light glow |
-| Metal | bought part | | Knob cap (an aluminium cap for a 6 mm D-shaft) |
+| Light grey | printed | | Knob (`knob.stl`, pushes onto the encoder shaft) |
 
 The firmware keeps these numbers in one place: `firmware/desk_speaker/backgrounds.cpp` (the `studio()` theme)
 and `leds.cpp` (key glow). The case preview uses the same values in `case/preview.py`.
