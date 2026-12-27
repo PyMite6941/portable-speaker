@@ -60,6 +60,53 @@ static void redirectHome() {
   server.send(303);
 }
 
+// ---------------------------------------------------------------- PIN lock
+// With a PIN set, the page asks for it once and then remembers you with a cookie
+// (a random "session" number made fresh at every power-on). Scripts can send pin=... instead.
+// 5 wrong tries lock the page for a minute, so guessing all 10,000 four-digit PINs takes a week.
+static String session;
+static int badTries = 0;
+static uint32_t lockedUntil = 0;
+
+static bool pinMatches(const String& tried) {
+  if (millis() < lockedUntil) return false;
+  if (tried == app.webPin) { badTries = 0; return true; }
+  if (++badTries >= PIN_TRIES) { badTries = 0; lockedUntil = millis() + 60000; }
+  return false;
+}
+
+static bool authorized() {
+  if (app.webPin.length() == 0) return true;
+  if (server.header("Cookie").indexOf("spk=" + session) >= 0) return true;
+  if (server.hasArg("pin")) return pinMatches(server.arg("pin"));
+  return false;
+}
+
+static bool guard() {           // call first in every handler that changes something
+  if (authorized()) return true;
+  server.send(403, "text/plain", millis() < lockedUntil ? "Too many wrong PINs. Wait a minute." : "PIN needed.");
+  return false;
+}
+
+static void sendLogin(const String& note) {
+  server.send(200, "text/html",
+              "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Desk Speaker</title>"
+              "<body style='font-family:system-ui;background:#f6f4f0;max-width:360px;margin:40px auto'><h2>Desk Speaker</h2>"
+              "<form method=post action=/login><input name=pin type=password inputmode=numeric maxlength=8 "
+              "placeholder=PIN autofocus> <button style='background:#f06e1e;color:#fff;border:0;border-radius:8px;"
+              "padding:7px 12px'>Open</button></form><p>" + note + "</p>"
+              "<p><small>Forgot it? On the speaker, open the Info page and hold the knob.</small></p>");
+}
+
+static void handleLogin() {
+  if (app.webPin.length() && pinMatches(server.arg("pin"))) {
+    server.sendHeader("Set-Cookie", "spk=" + session + "; Path=/; HttpOnly; SameSite=Strict");
+    redirectHome();
+  } else {
+    sendLogin(millis() < lockedUntil ? "Too many wrong PINs. Wait a minute." : "Wrong PIN.");
+  }
+}
+
 // ---------------------------------------------------------------- the page
 static const char* CSS =
   "<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:12px;background:#f6f4f0;color:#222}"
@@ -77,6 +124,7 @@ static String delButton(const char* path, int i, const char* label = "Delete", b
 static const char* DAYS[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 
 static void handleRoot() {
+  if (!authorized()) { sendLogin(""); return; }
   String h = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'>"
              "<title>Desk Speaker</title>" + String(CSS) + "</head><body><h1>Desk Speaker</h1>";
   if (apSetup && app.wifiSsid.length() == 0) {
@@ -143,7 +191,13 @@ static void handleRoot() {
            " max=" + String(eq::MAX_DB) + " value=" + String(vals[k]) + "><br>";
     }
     h += "<label><input type=checkbox name=lights" + String(app.keyLights ? " checked" : "") +
-         "> Key lights</label><br><button>Save sound</button></form>";
+         "> Key lights</label><br>Screen brightness <select name=bright>";
+    for (int b = 0; b <= 100; b += 10) {
+      if (b == 0 || b >= 10)
+        h += "<option value=" + String(b) + (b == app.brightness ? " selected" : "") + ">" +
+             (b == 0 ? String("Auto (light sensor)") : String(b) + "%") + "</option>";
+    }
+    h += "</select><br><button>Save sound and screen</button></form>";
   }
 
   // ----- settings
@@ -153,6 +207,9 @@ static void handleRoot() {
        "Time zone (POSIX)<br><input name=tz value=\"" + esc(app.tz) + "\"><br>"
        "<label><input type=checkbox name=ext" + String(app.extender ? " checked" : "") + "> Wi-Fi extender: share this Wi-Fi as \""
        EXT_AP_NAME "\"</label><br>Extender password (8+ characters)<br><input name=extpass type=password placeholder='(unchanged)'><br>"
+       "Page PIN (4-8 digits)<br><input name=newpin type=password inputmode=numeric maxlength=8 placeholder='" +
+       String(app.webPin.length() ? "(unchanged)" : "(none set)") + "'><br>"
+       "<label><input type=checkbox name=clearpin> Remove the PIN</label><br>"
        "<button>Save and restart</button></form>";
   h += "<p><small>" + esc(status()) + "</small></p></body></html>";
   server.send(200, "text/html", h);
@@ -160,6 +217,7 @@ static void handleRoot() {
 
 // ---------------------------------------------------------------- form handlers
 static void handleMsg() {
+  if (!guard()) return;
   std::string text = arg("text");
   time_t now = time(nullptr);
   sched::addMessage(app.sched, now, text);
@@ -174,12 +232,14 @@ static void handleMsg() {
 static int idx() { return server.arg("i").toInt(); }
 
 static void handleMsgDel() {
+  if (!guard()) return;
   int i = idx();
   if (i >= 0 && i < (int)app.sched.messages.size()) { app.sched.messages.erase(app.sched.messages.begin() + i); saveSchedule(); }
   redirectHome();
 }
 
 static void handleAlarmAdd() {
+  if (!guard()) return;
   if (app.sched.alarms.size() >= sched::MAX_ALARMS) { server.send(400, "text/plain", "Too many alarms (max 10)"); return; }
   sched::Alarm a;
   int h = 7, m = 0;
@@ -196,18 +256,21 @@ static void handleAlarmAdd() {
 }
 
 static void handleAlarmToggle() {
+  if (!guard()) return;
   int i = idx();
   if (i >= 0 && i < (int)app.sched.alarms.size()) { app.sched.alarms[i].enabled = !app.sched.alarms[i].enabled; saveSchedule(); }
   redirectHome();
 }
 
 static void handleAlarmDel() {
+  if (!guard()) return;
   int i = idx();
   if (i >= 0 && i < (int)app.sched.alarms.size()) { app.sched.alarms.erase(app.sched.alarms.begin() + i); saveSchedule(); }
   redirectHome();
 }
 
 static void handleRemAdd() {
+  if (!guard()) return;
   if (app.sched.reminders.size() >= sched::MAX_REMINDERS) { server.send(400, "text/plain", "Too many reminders (max 20)"); return; }
   sched::Reminder r;
   r.at = parseLocal(server.arg("at"), "");
@@ -217,12 +280,14 @@ static void handleRemAdd() {
 }
 
 static void handleRemDel() {
+  if (!guard()) return;
   int i = idx();
   if (i >= 0 && i < (int)app.sched.reminders.size()) { app.sched.reminders.erase(app.sched.reminders.begin() + i); saveSchedule(); }
   redirectHome();
 }
 
 static void handleEventAdd() {
+  if (!guard()) return;
   if (app.sched.events.size() >= sched::MAX_EVENTS) { server.send(400, "text/plain", "Too many events (max 20)"); return; }
   sched::Event e;
   e.at = parseLocal(server.arg("date"), server.arg("time"));
@@ -232,21 +297,26 @@ static void handleEventAdd() {
 }
 
 static void handleEventDel() {
+  if (!guard()) return;
   int i = idx();
   if (i >= 0 && i < (int)app.sched.events.size()) { app.sched.events.erase(app.sched.events.begin() + i); saveSchedule(); }
   redirectHome();
 }
 
 static void handleTheme() {
+  if (!guard()) return;
   int t = server.arg("theme").toInt();
   if (t >= 0 && t < bg::THEME_COUNT) { app.theme = t; saveSettings(); app.redrawAll = true; }
   redirectHome();
 }
 
 static void handleSound() {
+  if (!guard()) return;
   app.bass = constrain((int)server.arg("bass").toInt(), eq::MIN_DB, eq::MAX_DB);
   app.treble = constrain((int)server.arg("treble").toInt(), eq::MIN_DB, eq::MAX_DB);
   app.keyLights = server.hasArg("lights");
+  int b = server.arg("bright").toInt();
+  app.brightness = (b >= 10 && b <= 100) ? b : 0;
   audio::setBassTreble(app.bass, app.treble);
   saveSettings();
   app.redrawAll = true;
@@ -254,11 +324,17 @@ static void handleSound() {
 }
 
 static void handleSettings() {
+  if (!guard()) return;
   app.wifiSsid = server.arg("ssid");
   if (server.arg("pass").length()) app.wifiPass = server.arg("pass");
   if (server.arg("tz").length()) app.tz = server.arg("tz");
   app.extender = server.hasArg("ext");
   if (server.arg("extpass").length() >= 8) app.extenderPass = server.arg("extpass");
+  String newPin = server.arg("newpin");
+  bool digits = newPin.length() >= 4 && newPin.length() <= 8;
+  for (char c : newPin) digits = digits && isDigit(c);
+  if (digits) app.webPin = newPin;
+  if (server.hasArg("clearpin")) app.webPin = "";
   if (app.extender && app.extenderPass.length() < 8) {
     app.extender = false;
     saveSettings();
@@ -323,8 +399,10 @@ void begin() {
   server.on("/settings", HTTP_POST, handleSettings);
   server.onNotFound([]() { server.send(404, "text/plain", "Not found"); });
   server.begin();
-  // YOUR TURN (security): anyone on your Wi-Fi can open this page. Add a PIN: check a
-  // cookie or a form field in every handler before changing anything.
+  session = String(esp_random(), HEX) + String(esp_random(), HEX);   // new cookie value at every power-on
+  static const char* headers[] = {"Cookie"};
+  server.collectHeaders(headers, 1);
+  server.on("/login", HTTP_POST, handleLogin);
 }
 
 void loop() {

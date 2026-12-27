@@ -18,8 +18,12 @@ Not tested on real hardware yet. Version 0.3, 24 December 2026.
 |---|---|
 | [PDF manual](DeskSpeaker_Manual.pdf) | Everything in one printable file: safety, ratings, parts, printing, wiring, assembly, first start, using it, troubleshooting |
 | [Two versions: battery or plug-in](POWER_OPTIONS.md) | Ratings for each, how they score against each other, plug-in parts and wiring |
+| [Power use](POWER.md) | Battery life, auto-off, what the plug-in version costs to run |
+| [Components](COMPONENTS.md) | Every part: buy, PCBWay or 3D print, and how the side radiators make bass |
 | [Parts list](PARTS.md) | Thai shop links and prices |
 | [Wiring](WIRING.md) | Pin table, power chain, keypad cable |
+| [Circuit boards](PCB.md) | The keypad and main boards, soldering order |
+| [Order the boards](ORDER_PCBWAY.md) | PCBWay steps and quote |
 | [Printing and assembly](ASSEMBLY.md) | Cheap printing, print settings, screws and inserts, battery safety |
 | [Features and controls](FEATURES.md) | Every screen page, key and the phone web page |
 | [Which screen?](SCREEN_OPTIONS.md) | The nicest screen that still plays Bluetooth music |

@@ -1,5 +1,7 @@
 # Parts list (aim: under ฿2,000 with good parts)
 
+For where each part comes from (buy, PCBWay or your printer), see `COMPONENTS.md`. The knob is now printed (`case/stl/knob.stl`), so there is no knob cap to buy.
+
 This is the **battery version**. For the plug-in version (round DC jack, no battery), see `POWER_OPTIONS.md`:
 it swaps 5 parts and comes out about ฿100 cheaper.
 
@@ -13,9 +15,9 @@ Check stock and the total with shipping before you pay. Nothing is ordered until
 | MAX98357A I2S amp, 3 W | Digital music -> speaker power | mcucity | ฿96 |
 | Charger + 5 V booster, TP4056 + protection + MT3608 style, USB-C, 5 W | Charges the cell, makes 5 V | mcucity | ฿20 |
 | Single 18650 holder | Holds the cell | mcucity | ฿8 |
-| Rotary encoder KY-040 | The knob | ortech-online | ฿35 (flash sale) |
+| EC11 rotary encoder with push switch, 15-20 mm shaft (the bare part, it solders onto the keypad board) | The knob | any shop | ~฿20, UNCHECKED |
 | **Speaker driver 2" (52 mm), 4 ohm, 5 W** | Bigger cone, more bass (docs/SOUND.md) | mikroelec | ฿60 |
-| **4 x WS2812B LED on a 10 mm round board** | Key lights | mcucity (in stock) | ฿20 (฿5 each) |
+| **4 x WS2812B 5050 LED (bare LEDs, not on round boards)** | Key lights, soldered on the keypad board | any shop | ~฿20, UNCHECKED |
 | **Panasonic NCR18650B 3400 mAh, protected** | Genuine cell with its own protection | mcucity (out of stock on 24 Dec) | ฿200 |
 | **Subtotal** | | | **฿634** |
 
@@ -30,22 +32,25 @@ Check stock and the total with shipping before you pay. Nothing is ordered until
 |---|---|---|
 | MX-style switches, 10-pack (you use 3; spares for repairs) | Gateron 5-pin 10-pack ฿85 at Mercular (out of stock on 24 Dec), or Lazada/Shopee | ~฿85, UNCHECKED |
 | 6 x 6 mm tact switch, 9.5 mm tall (Back key) | any shop | ~฿5, UNCHECKED |
-| 1N4148 diode, 330 ohm resistor, 10 uF capacitor | any shop | ~฿10, UNCHECKED |
-| Metal knob cap for a 6 mm D-shaft | Lazada/Shopee | ~฿30, UNCHECKED |
+| Keypad board small parts, 1206 size: 330 ohm, 3 x 10k, 10 uF; 1N4148W diode (SOD-123); GL5528 light sensor | any shop | ~฿25, UNCHECKED |
 
 ## Sound and power extras
 | Part | Where | Price |
 |---|---|---|
-| Passive radiator, about 50 x 70 mm (for a 2" driver) | Lazada/Shopee "passive radiator" | ~฿80, UNCHECKED |
+| **2 x passive radiator, 40 mm round** (one in each side wall, `COMPONENTS.md`) | Lazada/Shopee "passive radiator 40mm" | ~฿80-160 for the pair, UNCHECKED |
 | Slide switch | any shop | ~฿5, UNCHECKED |
-| Perfboard 5 x 7 cm x 2, pin headers, jumper wire, 22 AWG wire, 2 x 100 kOhm, 1000 uF 10 V | any shop | ~฿80, UNCHECKED |
+| Main board parts: 2 x 19-pin female header, pin headers (1x5, 1x9, 1x4, 2 x 2x6), 3-pin 3.5 mm screw terminal, 2 x 100k, 2 x 4.7k, 100 ohm, 1000 uF 10 V (12.5 mm tall max), 12 female-female jumper wires 10 cm, 22 AWG wire | any shop | ~฿110, UNCHECKED |
+| DS3231 clock board, "for Raspberry Pi" mini type (5 pins, coin cell) | any shop | ~฿70, UNCHECKED (mcucity lists a DS3231 at ฿70, battery not mentioned) |
+| The 2 circuit boards (5 of each), see `ORDER_PCBWAY.md` | PCBWay | see the quote there |
 
 ## Assembly hardware (docs/ASSEMBLY.md)
 | Part | Where | Price |
 |---|---|---|
 | 4 x M3 x 35 mm stainless round-head screws | arduitronics, 5 for ฿10 | ฿10, checked |
-| M3 heat-set inserts (50) | Lazada/Shopee | ~฿60, UNCHECKED |
-| 2 x M2 x 6 screws, 4 rubber feet, foam tape, tape, heat-shrink, 11-wire cable | any shop | ~฿100, UNCHECKED |
+| M3 heat-set inserts (50; the build uses 16) | Lazada/Shopee | ~฿60, UNCHECKED |
+| 12 x M3 x 8 mm screws (4 hold the grille + speaker, 8 hold the 2 radiator rings) | any shop | ~฿20, UNCHECKED |
+| JST-XH 2-pin plug + header pair (speaker plug, `POWER.md`) | any shop | ~฿5, UNCHECKED |
+| 6 x M2 x 6 self-tapping screws (4 main board, 2 keypad), 2 x M3 x 8 self-tapping (battery holder), 4 rubber feet, 1 mm foam tape (speaker + radiator seals), tape, heat-shrink | any shop | ~฿100, UNCHECKED |
 | Filament, about 224 g PLA (white, light grey, a little orange) | your printer | ~฿100-135, UNCHECKED |
 | Shipping, about 3 orders | | ~฿120, UNCHECKED |
 

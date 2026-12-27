@@ -12,10 +12,14 @@
 //    ui.*            the screen pages
 //    eq.*            bass and treble (plain C++, tested in ../tests)
 //    leds.*          the glow under the keys
+//    rtc.*           DS3231 clock chip (rtc_math.* has the date maths, tested in ../tests)
+//    backlight.*     screen brightness, auto with the light sensor
+//    power.*         dims/switches off the screen, battery level, auto-off (power_logic.* is tested in ../tests)
 //
 //  Controls:
 //    Vol- / Vol+       volume      (hold: previous / next song)
 //    Play              play/pause  (hold: open the Info page)
+//    Info page         knob press = pairing mode for new phones, hold knob = remove the web page PIN
 //    Knob turn         volume on Home/Music, choose a row on lists, change the theme,
 //                      change bass / treble / key lights on the Sound page
 //    Knob press        play/pause, alarm on/off, mark reminder done, keep theme,
@@ -30,8 +34,11 @@
 #include "net.h"
 #include "ui.h"
 #include "leds.h"
+#include "rtc.h"
+#include "backlight.h"
 #include "backgrounds.h"
 #include "eq.h"
+#include "power.h"
 #include <time.h>
 
 AppState app;
@@ -133,7 +140,13 @@ static int keyOf(input::Event e) {             // which key light to flash
 static void changeSound(int row, int dir) {    // Sound page: knob turn
   if (row == 0) app.bass = constrain(app.bass + dir, eq::MIN_DB, eq::MAX_DB);
   else if (row == 1) app.treble = constrain(app.treble + dir, eq::MIN_DB, eq::MAX_DB);
-  else app.keyLights = !app.keyLights;
+  else if (row == 2) app.keyLights = !app.keyLights;
+  else {                                        // brightness: Auto, 10%, 20% ... 100%, Auto
+    int steps = app.brightness / 10 + dir;     // Auto = 0
+    if (steps < 0) steps = 10;
+    if (steps > 10) steps = 0;
+    app.brightness = steps * 10;
+  }
   audio::setBassTreble(app.bass, app.treble);
   saveSettings();
   app.redrawAll = true;
@@ -142,6 +155,12 @@ static void changeSound(int row, int dir) {    // Sound page: knob turn
 static void handle(input::Event e) {
   using namespace input;
   if (e == NONE) return;
+  bool wasDark = power::screenIsOff();
+  power::noteActivity();
+  // Screen was off: the knob and Back only wake it (so you don't change something you can't see).
+  // Volume and Play still work straight away, like on any speaker.
+  if (wasDark && app.ringingAlarm < 0 &&
+      (e == KNOB_CW || e == KNOB_CCW || e == KNOB_PRESS || e == KNOB_LONG || e == BACK || e == BACK_LONG)) return;
   leds::flash(keyOf(e));
 
   if (app.ringingAlarm >= 0) {                        // alarm ringing: every key stops it
@@ -190,8 +209,11 @@ static void handle(input::Event e) {
         app.sched.reminders[app.selected].done = true;
         saveSchedule();
       } else if (app.page == PAGE_SOUND) {
-        app.selected = (app.selected + 1) % 3;          // next row: bass -> treble -> lights
+        app.selected = (app.selected + 1) % 4;          // next row: bass -> treble -> lights -> brightness
         app.redrawAll = true;
+      } else if (app.page == PAGE_INFO) {
+        audio::startPairing();                           // new phones can find the speaker for 2 minutes
+        showPopup("Pairing on: pick " BT_NAME " on your phone", 4000);
       } else if (app.page == PAGE_THEMES) {
         saveSettings();
         showPopup(String("Background saved"), 1500);
@@ -199,7 +221,15 @@ static void handle(input::Event e) {
         audio::playPause();
       }
       break;
-    case KNOB_LONG: goPage(PAGE_THEMES); break;
+    case KNOB_LONG:
+      if (app.page == PAGE_INFO && app.webPin.length()) {   // forgot the web PIN: clear it here
+        app.webPin = "";
+        saveSettings();
+        showPopup("Web page PIN removed", 3000);
+      } else {
+        goPage(PAGE_THEMES);
+      }
+      break;
     default: break;
   }
 }
@@ -207,7 +237,13 @@ static void handle(input::Event e) {
 // ---------------------------------------------------------------- setup / loop
 void setup() {
   Serial.begin(115200);
+  power::begin();                            // slower CPU, battery reading
   loadAll();
+  setenv("TZ", app.tz.c_str(), 1);           // time zone first, so the clock chip's UTC shows as local time
+  tzset();
+  rtc::begin();
+  rtc::restoreSystemTime();                  // alarms work even with no Wi-Fi
+  backlight::begin();
   ui::begin();
   input::begin();
   leds::begin();
@@ -221,8 +257,11 @@ void loop() {
   handle(input::poll());
   audio::loop();
   leds::loop();
+  backlight::loop();
+  rtc::loop();
   net::loop();
   checkSchedule();
+  power::loop();
   ui::loop();
   delay(2);
 }
