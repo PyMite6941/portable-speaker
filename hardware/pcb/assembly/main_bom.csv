@@ -1,0 +1,14 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,C1,1,Any,1000 uF 16 V 10 x 12.5 mm,"1000 uF electrolytic capacitor, 10 V or more, 105 C","Radial, 5 mm lead spacing, max 10 mm wide, max 12.5 mm tall",THT,Polarised: + lead into the square pad. Must be 12.5 mm tall or less to fit the case.
+2,J1,1,Any,2x6 male pin header 2.54 mm,"Pin header 2 x 6, 2.54 mm, straight (cable to the keypad)",2x6 2.54 mm,THT,
+3,J2,1,Any,3-pin 3.5 mm PCB screw terminal,"Screw terminal, 3 pins, 3.5 mm pitch (power in: 5V, GND, BAT+)",3 pin 3.5 mm,THT,Wire entries facing the board edge.
+4,J7,1,Any,1x9 male pin header 2.54 mm,"Pin header 1 x 9, 2.54 mm (screen plug)",1x9 male 2.54 mm,THT,
+5,J8,1,Any,1x4 male pin header 2.54 mm,"Pin header 1 x 4, 2.54 mm (I2C / touch plug)",1x4 male 2.54 mm,THT,
+6,"R1, R2",2,Any,"Metal film resistor, 1%, 1/4 W",100k ohm,"Axial, 10.16 mm (0.4 in) lead spacing",THT,
+7,R4,1,Any,"Metal film resistor, 1%, 1/4 W",100 ohm,"Axial, 10.16 mm (0.4 in) lead spacing",THT,
+8,"R9, R10",2,Any,"Metal film resistor, 1%, 1/4 W",4.7k ohm,"Axial, 10.16 mm (0.4 in) lead spacing",THT,
+9,U1,2,Any,1x19 female header 2.54 mm,"Female socket 1 x 19, 2.54 mm, for the ESP32 DevKitC (2 rows, 25.4 mm apart)",2 x 1x19 female header 2.54 mm,THT,2 pieces (one per row). The ESP32 board plugs in afterwards; see the module lines.
+10,U2,1,Any,MAX98357A breakout,"MAX98357A I2S amplifier breakout board, 7 pins","Module, 1x7 2.54 mm",Module,"Solder flat, components up, pins straight into the row marked LRC...VIN."
+11,U5,1,Any,1x5 male pin header 2.54 mm,"Pin header 1 x 5, 2.54 mm (for the small DS3231 clock board)",1x5 male 2.54 mm,THT,
+12,U1 (module),1,Any,,"ESP32-WROOM-32 DevKitC, 38 pins, rows 25.4 mm apart",Module,Module,"Plugs into the U1 sockets, USB-C towards the back edge."
+13,U5 (module),1,Any,,"DS3231 clock board, small Raspberry Pi type (3V3, SDA, SCL, NC, GND)",Module,Module,Plugs onto the U5 header.

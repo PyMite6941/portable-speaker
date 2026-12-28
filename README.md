@@ -28,6 +28,7 @@ Details and controls: `docs/FEATURES.md`.
 | `docs/WIRING.md` | Pin table, power chain, keypad cable |
 | `docs/PCB.md` | The two circuit boards: what is on them, soldering order, how the router program works |
 | `docs/ORDER_PCBWAY.md` | How to order the boards (and, if you want, the printed case) from PCBWay, with the quote |
+| `docs/ORDER_ASSEMBLY.md` | Parts list (BOM) and pick-and-place files for a PCBWay assembly quote |
 | `hardware/pcb/` | Board files (KiCad), Gerber zips for the factory, and the Python that designs and routes them |
 | `docs/SCREEN_OPTIONS.md` | Which screen is nicest and why |
 | `docs/SOUND.md` | Speaker box, passive radiator, how the bass/treble maths works |

@@ -24,7 +24,7 @@ Each zip holds the copper, solder mask, silkscreen and outline layers plus the d
 | Silkscreen | White (Black if the mask is white) | |
 | Surface finish | HASL lead free | easy to solder |
 | Copper | 1 oz | |
-| Assembly / stencil | No | you solder them; the 10 small parts are the big 1206 size |
+| Assembly / stencil | No | you solder them; the 10 small parts are the big 1206 size. Want PCBWay to solder them? See `ORDER_ASSEMBLY.md` |
 
 ## Steps
 1. Open pcbway.com > PCB Instant Quote. Fill in the size and quantity of the first board, press Calculate.
