@@ -111,11 +111,13 @@ jobs:
         run: |
           kicad-cli sch export netlist -o speaker.net hardware/kicad/speaker.kicad_sch
           python3 hardware/pcb/check_nets.py speaker.net
+      - name: Assembly files (BOM + pick-and-place) match the boards
+        run: python3 hardware/pcb/make_assembly_files.py --check
       - name: Export Gerbers and drill files (fresh copy from KiCad 8, to compare with the zips in the repo)
         run: |
           for b in keypad main; do
             mkdir -p fab/$b
-            kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o fab/$b/ hardware/pcb/$b.kicad_pcb
+            kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Paste,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o fab/$b/ hardware/pcb/$b.kicad_pcb
             kicad-cli pcb export drill -o fab/$b/ hardware/pcb/$b.kicad_pcb
           done
       - uses: actions/upload-artifact@v4
