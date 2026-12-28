@@ -23,7 +23,7 @@ and the 18650 is 65 mm long). Estimate, not measured on real parts yet.
 - Upper back: a SEALED speaker box (about 150-250 ml of air) holding the 40 mm driver (top) and the passive radiator (back).
   The radiator only adds bass if this box is airtight: seal the joins with hot glue or foam tape, and pass wires through a glued hole.
 - Upper front: screen board on 4 screw posts (M2.5), behind a window.
-- Base: 18650 holder lying flat, charger/booster board with its USB-C port in a back cut-out, slide switch next to it,
+- Base: 18650 holder lying flat between printed stops, charger/booster board flat on 2 posts above it with its USB-C in a notch at the top of the back wall, slide switch in the right wall,
   ESP32 + amp on a perfboard.
 - Deck: the 4 tact switches on a small perfboard; printed keycaps (14 x 14 mm, any shape you like) sit on top.
   The KY-040 knob pokes through a 7 mm hole on the right.
@@ -84,9 +84,9 @@ Printing and assembly steps: `docs/ASSEMBLY.md`.
 
 ## Version 0.5 (screws everywhere, side radiators)
 - **Speaker drops in from the top**: round pocket (`DRIVER_D`, `DRIVER_FLANGE_T`, `DRIVER_GASKET_T`) and a 48 mm hole for
-  its magnet. The grey grille (now 2 mm) screws down with 4 x M3 x 8 into inserts and clamps the speaker. No glue.
+  its magnet. The grey grille (now 2 mm) screws down with 4 x M3 x 6 into inserts and clamps the speaker. No glue.
   (Before this, the speaker had to go inside a box that was closed on all sides, which couldn't be assembled.)
 - **Two passive radiators**, one per side wall, fitted from outside: 34 mm hole, shallow pocket for the 40 mm frame,
-  a grey bezel ring (`bezel.stl`, print 2) with 4 x M3 x 8 each into inserts in thick pads inside the wall.
+  a grey bezel ring (`bezel.stl`, print 2, now 52 mm across) with 4 x M3 x 8 each into inserts in thick pads inside the wall.
 - **Knob** is printed (`knob.stl`).
 - Speaker box is about 330 ml of air.

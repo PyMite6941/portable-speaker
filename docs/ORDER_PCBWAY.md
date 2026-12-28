@@ -39,7 +39,7 @@ Note: PCBWay's student sponsorship (Future Innovators) is once per applicant, an
 project, so this page assumes a normal paid order.
 
 ## Printing the case
-You print the case yourself (about 224 g of PLA, ฿100-135 of filament). PCBWay also prints parts if you ever want
+You print the case yourself (about 241 g of PLA, ฿110-145 of filament). PCBWay also prints parts if you ever want
 resin or nylon versions: upload the STL files from `case/stl/` on their 3D printing quote page.
 
 ## Quote

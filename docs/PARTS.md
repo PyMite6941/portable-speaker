@@ -51,11 +51,11 @@ Check stock and the total with shipping before you pay. Nothing is ordered until
 |---|---|---|
 | 4 x M3 x 35 mm stainless round-head screws | arduitronics, 5 for ฿10 | ฿10, checked |
 | 20 x M3 brass heat-set inserts, M3 x 4 x 4.5 mm (the build uses 16; 4 spares) | mikroelec ฿1.20 each, ready to ship 27 Dec | ฿24 |
-| 12 x M3 x 8 mm screws (4 hold the grille + speaker, 8 hold the 2 radiator rings) | any shop | ~฿20, UNCHECKED |
+| 8 x M3 x 8 mm screws (the 2 radiator rings) and 4 x M3 x 6 mm (grille + speaker; an 8 mm one hits plastic under its insert, `FIT_TEST.md`) | any shop | ~฿20, UNCHECKED |
 | XH2.54 2-pin plug with 30 cm wires (speaker lead) | cybertice, ready to ship 27 Dec | ฿5 |
 | Matching XH2.54 2-pin PCB header (solder on the amp) | any shop | ~฿2, UNCHECKED |
-| 6 x M2 x 6 self-tapping screws (4 main board, 2 keypad), 2 x M3 x 8 self-tapping (battery holder), 4 rubber feet, 1 mm foam tape (speaker + radiator seals), tape, heat-shrink | any shop | ~฿100, UNCHECKED |
-| Filament, about 224 g PLA (white, light grey, a little orange) | your printer | ~฿100-135, UNCHECKED |
+| 6 x M2 x 5 self-tapping screws (4 main board, 2 keypad; a 6 mm one nearly pokes through the lid), 4 rubber feet, 1 mm foam tape (speaker + radiator seals), tape, heat-shrink | any shop | ~฿100, UNCHECKED |
+| Filament, about 241 g PLA (white, light grey, a little orange) | your printer | ~฿110-145, UNCHECKED |
 | Shipping, about 3 orders | | ~฿120, UNCHECKED |
 
 ## Totals (my estimates add up the UNCHECKED lines)
