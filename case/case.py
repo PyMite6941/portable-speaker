@@ -1,5 +1,5 @@
 """
-Desk Speaker case, version 0.4 (NOT test-printed yet). Made to fit the two circuit boards in hardware/pcb/.
+Desk Speaker case, version 0.6 (NOT test-printed yet; every part checked in 3D by assembly.py). Made to fit the two circuit boards in hardware/pcb/.
 
 Run:  python3 case.py      -> writes the STL files into case/stl/
 Needs: pip install manifold3d trimesh numpy
@@ -39,6 +39,7 @@ SCREEN_PCB_W, SCREEN_PCB_H = 50.0, 86.0
 SCREEN_STACK = 5.0    # glass + PCB thickness, check with calipers
 WINDOW_W, WINDOW_H = 47.0, 63.0   # visible window (active area listed as 46 x 65)
 SCREEN_BOTTOM_Z = 0.5             # board rests just above the lid
+SCREEN_PIN_CUT = 3.0              # cut the screen's header pins to this length and solder the wires on (no room for plugs)
 
 # Sealed speaker box
 DIVIDER_Y = -21.0     # front face of the wall that splits screen space from speaker box
@@ -49,10 +50,11 @@ DRIVER_CENTER_Y = 8.0
 GRILLE_HOLE_D, GRILLE_PITCH, GRILLE_AREA_R = 2.6, 4.5, 22.0
 GRILLE_INSET, GRILLE_T, GRILLE_GAP = 4.0, 2.0, 0.2    # grey cover: 4 mm white rim around it, 2 mm thick (it clamps the speaker)
 # The speaker drops in from the TOP: its frame sits in a round pocket on a foam ring, and the grille, held by
-# 4 x M3 x 8 screws into heat-set inserts, presses it down. No glue, so it comes out with a screwdriver.
+# 4 x M3 x 6 screws (GRILLE_SCREW_L) into heat-set inserts, presses it down. No glue, so it comes out with a screwdriver.
 DRIVER_FLANGE_T = 3.0   # thickness of the speaker's metal frame rim (measure yours)
 DRIVER_GASKET_T = 1.0   # foam ring under the rim: seals the box, takes up small size differences
 DRIVER_HOLE_D = 48.0    # hole under the pocket: the magnet and basket go through it
+GRILLE_SCREW_L = 6.0    # M3 screws that hold the grille (and the speaker). 6 mm: an 8 mm one hits plastic under its insert
 GRILLE_SCREWS = [(sx * 27.0, sy * 28.0) for sx in (-1, 1) for sy in (-1, 1)]
 # Passive bass radiators: one on EACH side wall, facing left and right (the way JBL-style portable speakers do it).
 # Two facing opposite ways push against each other, so the case doesn't walk across the desk on loud bass.
@@ -62,23 +64,30 @@ RAD_D = 40.0          # radiator frame, outside diameter
 RAD_FRAME_T = 2.0     # frame thickness: half sits in the wall's pocket, half in the bezel's
 RAD_OPEN_D = 34.0     # hole through the wall (the moving cone shows through it)
 RAD_Y, RAD_Z = 4.0, 50.0    # centre: on the flat part of the side wall behind the screen divider, halfway up the box
-BEZEL_OD, BEZEL_ID, BEZEL_T, BEZEL_SCREW_R = 50.0, 35.0, 2.0, 22.0
-RAD_PAD_D, RAD_PAD_T = 7.0, 6.0   # thick pads inside the wall where the bezel's inserts go
+BEZEL_OD, BEZEL_ID, BEZEL_T, BEZEL_SCREW_R = 52.0, 35.0, 2.0, 23.0   # screws at 23 mm so the inserts clear the frame's pocket
+RAD_PAD_D, RAD_PAD_T = 7.0, 6.0
+BEZEL_SCREW_L = 8.0     # M3 screws through each bezel into the wall's inserts
+BEZEL_STANDOFF = 0.5    # the squashed foam leaves the bezel this far off the wall   # thick pads inside the wall where the bezel's inserts go
 
 # Base tray
 BASE_W, BASE_D, BASE_H, BASE_R = 86.0, 104.0, 30.0, 8.0
 FLOOR_T = 2.5
 # Charger board's USB-C (battery version). Big enough for the cable's plastic plug end to go in, so the plug reaches the port.
-USB_W, USB_H, USB_X, USB_Z = 13.0, 7.5, -15.0, 6.5
+# The charger board lies flat ABOVE the 18650 holder (CHARGER_POST_TOP), so its USB-C is high in the back wall.
+CHARGER_POST_TOP = 23.0   # underside of the charger board: just above the 18650 cell, which sticks out of its holder
+USB_W, USB_H, USB_X = 13.0, 7.5, -13.8
+USB_Z = CHARGER_POST_TOP + 1.6 + 1.6   # centre of the charger's USB-C socket (board + half the socket)
 DC_JACK_Z = 12.0
 # ESP32's own USB-C (for uploading new firmware), lined up with the DevKitC on the main board's sockets
 ESP_USB_W, ESP_USB_H, ESP_USB_X, ESP_USB_Z = 13.5, 8.0, 10.55, 18.8
 # Power switch now in the RIGHT side wall (the main board fills the back)
 SWITCH_W, SWITCH_H, SWITCH_Y, SWITCH_Z = 9.0, 4.5, 6.0, 12.0
-# Main board: sits on 5 short posts on the floor (M2 x 6 self-tapping screws). Same points as hardware/pcb/make_boards.py
+# Main board: sits on 4 short posts on the floor (M2 x 5 self-tapping screws). Same points as hardware/pcb/make_boards.py
 MAIN_POSTS = [(10.5, 31.5), (28.5, 22.0), (-1.0, -54.0), (36.0, -53.0)]
 MAIN_POST_H, MAIN_POST_D, MAIN_POST_PILOT = 3.0, 5.0, 1.8
+BOARD_SCREW_L = 5.0    # M2 self-tapping screws for both boards (a 6 mm one nearly pokes through the lid)
 MAIN_BOARD_Z = FLOOR_T + MAIN_POST_H          # underside of the main board
+DC_JACK_X = -15.0      # plug-in version: where the round DC jack goes in the back wall
 DC_JACK_HOLE_D = 8.2   # plug-in version: round hole for a panel DC-022B jack (thread ~8 mm, check yours), where USB-C was
 
 # Lid / controls
@@ -206,7 +215,9 @@ def make_body():
 
     # screw bosses in the four corners (M3 screws come up through the lid)
     for x, y in BODY_BOSS:
-        body += (cyl(x, y, 0, 12, BOSS_D) ^ inside) - cyl(x, y, -1, INSERT_DEPTH + 1, INSERT_D)
+        body += cyl(x, y, 0, 12, BOSS_D) ^ inside
+    for x, y in BODY_BOSS:      # drill last, so nothing added earlier (like the screen rails) is left inside a hole
+        body -= cyl(x, y, -1, INSERT_DEPTH + 1, INSERT_D)
     return body
 
 def grille_holes(z0, h):
@@ -221,7 +232,7 @@ def grille_holes(z0, h):
 
 # ---------------- grille cover (grey) ----------------
 def make_grille():
-    """Grey top cover. It also holds the speaker down: 4 x M3 x 8 screws through the corners."""
+    """Grey top cover. It also holds the speaker down: 4 x M3 x 6 screws through the corners."""
     gw, gd = BODY_W - 2 * GRILLE_INSET - 2 * GRILLE_GAP, BODY_D - 2 * GRILLE_INSET - 2 * GRILLE_GAP
     plate = rrect(gw, gd, BODY_R - GRILLE_INSET / 2 - GRILLE_GAP).extrude(GRILLE_T)
     plate -= grille_holes(-1, GRILLE_T + 2)
@@ -247,9 +258,13 @@ def make_base(power="battery"):
     inside = cavity.translate((0, BASE_CY, 0))
     back = BASE_CY + BASE_D / 2
     if power == "dc":     # round DC jack instead of the USB-C charge port
-        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((USB_X, back - WALL - 1, DC_JACK_Z))
+        base -= Manifold.cylinder(WALL + 2, DC_JACK_HOLE_D / 2, quality=SEG).rotate((-90, 0, 0)).translate((DC_JACK_X, back - WALL - 1, DC_JACK_Z))
     else:
+        # USB-C notch, open at the top: the lid closes it, so there's no thin strip of plastic above the plug
         base -= slot_y(USB_X, back, USB_Z, USB_W, USB_H)
+        base -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, back - WALL - 1, back + 1, USB_Z, BASE_H + 1)
+        base += make_charger_posts()
+        base += make_holder_stops()
     base -= slot_y(ESP_USB_X, back, ESP_USB_Z, ESP_USB_W, ESP_USB_H)       # ESP32's USB-C, for firmware updates
     right = BASE_W / 2
     base -= box(right - WALL - 1, right + 1, SWITCH_Y - SWITCH_W / 2, SWITCH_Y + SWITCH_W / 2,
@@ -264,6 +279,25 @@ def make_base(power="battery"):
         for y in (BASE_CY - BASE_D / 2 + 9, 20.0):                 # back pair clear of the screw heads
             base -= cyl(sx * (BASE_W / 2 - 9), y, -1, FOOT_DEPTH + 1, FOOT_D)
     return base
+
+# ---------------- charger posts (battery version) ----------------
+CHARGER_POSTS = [(-21.0, 29.0), (-7.0, 29.0)]   # hold up the back of the charger board, which lies flat above the holder
+
+# 18650 holder: kept in place by printed stops instead of screws (2 screws through a 2.5 mm floor would poke out
+# underneath). The main board's edge stops it on the right, the keypad switches and the charger board above it.
+HOLDER = (-25.0, -4.0, -58.0, 19.0)            # x0, x1, y0, y1 of the holder's footprint
+HOLDER_STOP_H = 7.0
+
+def make_holder_stops():
+    x0, x1, y0, y1 = HOLDER
+    g, t = 0.3, 1.6
+    return (box(x0 - g - t, x0 - g, y0 + 6, y1 - 6, FLOOR_T - 0.5, FLOOR_T + HOLDER_STOP_H)          # left rail
+            + box(x0 + 3, x1 - 3, y0 - g - t, y0 - g, FLOOR_T - 0.5, FLOOR_T + HOLDER_STOP_H)        # front stop
+            + box(x0 + 3, x1 - 3, y1 + g, y1 + g + t, FLOOR_T - 0.5, FLOOR_T + HOLDER_STOP_H))       # back stop
+
+def make_charger_posts():
+    """Two round posts on the base floor (they print as part of the base)."""
+    return Manifold.batch_boolean([cyl(x, y, FLOOR_T - 0.5, CHARGER_POST_TOP - FLOOR_T + 0.5, 5.0) for x, y in CHARGER_POSTS], OpType.Add)
 
 # ---------------- lid ----------------
 def make_lid():
@@ -289,11 +323,12 @@ def make_lid():
     for x, y in BASE_BOSS:                                      # make room for the base's screw posts
         rim -= cyl(x, y, -LID_RIM_H - 1, LID_RIM_H + 2, BOSS_D + 0.6)
     rim -= box(-BASE_W, BASE_W, -BASE_D, -37.5, -LID_RIM_H - 1, 1)  # no rim over the keypad board (it runs wall to wall)
+    rim -= box(USB_X - USB_W / 2, USB_X + USB_W / 2, BASE_CY + BASE_D / 2 - 5, BASE_CY + BASE_D / 2 + 1, -LID_RIM_H - 1, 1)  # USB-C plug
     lid += rim
     # wire openings: under the screen space, and under the speaker box wire hole
     lid -= box(-20, 20, -BODY_D / 2 + WALL + 2, DIVIDER_Y - 1, -1, LID_T + 1)
     lid -= cyl(0, 10, -1, LID_T + 2, 8)
-    # Two posts under the lid hold the keypad board (M2 x 6 screws from below). Its top face sits MX_BELOW under
+    # Two posts under the lid hold the keypad board (M2 x 5 screws from below). Its top face sits MX_BELOW under
     # the lid's top, which is what MX switches need. The switches clip into the lid too, so it is a firm sandwich.
     drop = MX_BELOW - LID_T
     for x, y in KEYPAD_POSTS:
@@ -319,7 +354,8 @@ def make_keycap_back():
     z0 = -1.2                                        # flange sits just under the lid
     z1 = plunger_top + 1.5                           # cap top
     pill = rrect(BACK_W, BACK_L, BACK_W / 2 - 0.01).extrude(z1 - z0).translate((BACK_X, BACK_Y, z0))
-    flange = rrect(BACK_W + 3, BACK_L + 3, BACK_W / 2 + 1.49).extrude(1.2).translate((BACK_X, BACK_Y, z0))
+    # flange: +2 on the length (+3 rubbed the base's front wall)
+    flange = rrect(BACK_W + 3, BACK_L + 2, BACK_W / 2 + 1.0).extrude(1.2).translate((BACK_X, BACK_Y, z0))
     body_room = box(BACK_X - TACT_BODY / 2 - 0.3, BACK_X + TACT_BODY / 2 + 0.3, BACK_Y - TACT_BODY / 2 - 0.3,
                     BACK_Y + TACT_BODY / 2 + 0.3, z0 - 1, board_top + TACT_BODY_H + 0.3)
     socket = cyl(BACK_X, BACK_Y, z0 - 1, plunger_top - z0 + 1, TACT_PLUNGER_D + 0.3)

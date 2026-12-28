@@ -4,9 +4,9 @@ Goal: a case that is cheap to print, strong, safe for the battery, and can be op
 Nothing here is test-printed yet, so print the small test pieces first.
 
 ## 1. Printing it cheaply on your own printer
-The cheapest way is the printer you already have. All parts together are about **224 g of PLA**
+The cheapest way is the printer you already have. All parts together are about **241 g of PLA**
 (from `case/case.py`, solid-model weight; with normal infill it is less).
-At an UNCHECKED ~฿450-600 per 1 kg spool, that is about **฿100-135 of filament**.
+At an UNCHECKED ~฿450-600 per 1 kg spool, that is about **฿110-145 of filament**.
 
 Ways to spend less:
 - Print with **3 walls (perimeters) and 15% gyroid infill**. Walls give the strength; infill mostly adds weight.
@@ -43,8 +43,10 @@ if it will live in the sun.
 | Item | Qty | What it does | Price |
 |---|---|---|---|
 | M3 x 35 mm screw, round head, stainless | 4 | Go up from under the base, through base post + lid, into the body. One set of screws holds all 3 parts | ฿10 per 5, arduitronics, checked 24 Dec 2026 |
-| M3 heat-set insert, brass, about 5 mm long, 4.6 mm outside | 4 (+4 spare) | Melted into the body's corner posts. Metal threads: you can open and close the case many times | ~฿60 for 50, UNCHECKED (Lazada/Shopee "heat set insert M3") |
-| M2 x 6 mm self-tapping screw | 6 | 2 hold the keypad board on the posts under the lid, 4 hold the main board on the floor posts | ~฿15, UNCHECKED |
+| M3 x 8 mm screw | 8 | The 2 radiator rings, 4 each | ~฿20 with the M3 x 6, UNCHECKED |
+| M3 x 6 mm screw | 4 | The grille, which also clamps the speaker (an 8 mm one hits plastic under its insert) | see above |
+| M3 heat-set insert, brass, M3 x 4 x 4.5 mm | 16 (+4 spare) | 4 in the body's corner posts, 4 under the grille, 8 round the radiators. Metal threads: you can open and close the case many times | ฿1.20 each, mikroelec, checked 27 Dec 2026 |
+| M2 x 5 mm self-tapping screw | 6 | 2 hold the keypad board on the posts under the lid, 4 hold the main board on the floor posts (a 6 mm one nearly pokes through the lid) | ~฿15, UNCHECKED |
 | Rubber feet, stick-on, 10 mm round | 4 | Grip on the desk, stop buzzing | ~฿20, UNCHECKED |
 | Foam tape, 1 mm | a strip | Rings under the speaker rim and the 2 radiator frames: seals the box | ~฿20, UNCHECKED |
 | Blu-tack or hot glue | | Seals the thin speaker lead where it leaves the box (peels off) | you probably have it |
@@ -73,16 +75,20 @@ the body, and the M3 screws will cut their own thread into the plastic (fine for
    grille recess, 4 in each side wall around the radiator holes.
 5. **Speaker (from the top, no glue)**: stick a 1 mm foam ring in the round pocket on top, feed the speaker's 2-pin
    lead down through the box and out of the floor hole, and set the speaker face up on the foam. Lay the grey grille
-   on top and screw it down with 4 x M3 x 8. Seal the floor hole round the thin lead with a little blu-tack or hot glue
+   on top and screw it down with 4 x M3 x 6. Seal the floor hole round the thin lead with a little blu-tack or hot glue
    (it peels off). The plug stays outside the box, so the body can be lifted off later.
 6. **Radiators (from the outside)**: foam ring in each side wall's round pocket, radiator frame on it, cone facing
    out, then a grey bezel ring on top with 4 x M3 x 8. Tighten in a cross pattern so the frame sits flat.
-7. **Screen**: slide the board up into its rails from below, glass towards the window.
+7. **Screen**: there's only about 6 mm behind the screen board, so there is no room for jumper-wire plugs on its pins.
+   Cut the 9 header pins you use to 3 mm, solder the 9 wires straight on, cover each joint with heat-shrink and bend
+   the wires down. Then slide the board up into its rails from below, glass towards the window, header at the bottom.
 8. **Base**: main board on its 4 floor posts (M2 screws), ESP32 plugged into its sockets with the USB-C at the back
-   hole. Battery version: holder on the left of the main board, running front to back; charger/booster at the
-   back-left with its USB-C in the left back cut-out. Slide switch in the right side wall. Wires to the main board's
+   hole. Battery version: holder on the left of the main board, running front to back, dropped between its printed
+   stops (no screws: the main board's edge, the stops, the keys and the charger above keep it in place). The
+   charger/booster lies flat on its 2 posts ABOVE the cell, components up, with its USB-C in the notch at the top of
+   the back wall (the lid closes the notch). A strip of 1 mm foam tape on the posts holds it still. Slide switch in the right side wall. Wires to the main board's
    J2 (5V, GND, BAT+), the screen to J7, the speaker plug onto the amp's 2-pin header, the 12 jumper wires from J1 to
-   the keypad's J1. Battery holder: 2 x M3 x 8 self-tapping screws through its own holes into the floor.
+   the keypad's J1. J2's screw terminal: wire entries face the middle of the board (its edge is next to the wall).
 9. **Test everything with the case open**: Bluetooth music, every key, knob, key lights, screen, charging.
 10. **Close it**: lid on the base (its rim drops inside the base walls), body on the lid, then the 4 M3 x 35 screws
    from underneath into the inserts. Tighten until snug: over-tightening cracks PLA.

@@ -24,6 +24,7 @@ Not tested on real hardware yet. Version 0.3, 24 December 2026.
 | [Wiring](WIRING.md) | Pin table, power chain, keypad cable |
 | [Circuit boards](PCB.md) | The keypad and main boards, soldering order |
 | [Order the boards](ORDER_PCBWAY.md) | PCBWay steps and quote |
+| [Fit test](FIT_TEST.md) | Every part and screw inside the case, pictures and 3D files |
 | [Assembly quote](ORDER_ASSEMBLY.md) | Files and steps to have PCBWay solder the boards |
 | [Printing and assembly](ASSEMBLY.md) | Cheap printing, print settings, screws and inserts, battery safety |
 | [Features and controls](FEATURES.md) | Every screen page, key and the phone web page |
