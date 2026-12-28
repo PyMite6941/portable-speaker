@@ -1,0 +1,11 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,C2,1,Any,1206 MLCC 10 uF 16 V,"10 uF ceramic capacitor, 16 V or more, X5R or X7R",1206,SMD,
+2,D1,1,Any,1N4148W,Switching diode 1N4148W,SOD-123,SMD,"Stripe (cathode) on pad 1, the pad marked on the silkscreen."
+3,"LED1, LED2, LED3, LED4",4,Worldsemi,WS2812B (4-pin),WS2812B RGB LED with built-in driver (key light),"5050, 4 pins",SMD,Pin 1 = VDD. Match the cut corner to the pin 1 mark on the silkscreen.
+4,R3,1,Any,"1206 resistor, 1%, 1/4 W",330 ohm,1206,SMD,
+5,"R5, R7, R8",3,Any,"1206 resistor, 1%, 1/4 W",10k ohm,1206,SMD,
+6,ENC1,1,Any,EC11 20 mm plum shaft,"Rotary encoder EC11 with push switch, 20 mm grooved (plum) shaft, 20 pulses","EC11, 5 pins + 2 tabs",THT,
+7,J1,1,Any,2x6 male pin header 2.54 mm,"Pin header 2 x 6, 2.54 mm, straight (cable to the main board)",2x6 2.54 mm,THT,"Fit from the BOTTOM side, pins pointing down, solder on the top."
+8,R6,1,Any,GL5528,Light sensor (photoresistor) GL5528,"5 mm, leads 3.4 mm apart",THT,Stand it about 3 mm above the board.
+9,"SW1, SW2, SW3",3,Gateron or similar,MX-compatible 5-pin switch,"MX-style key switch, 5 pins (Vol-, Play, Vol+)","MX footprint, PCB-mount 5 pin",THT,Please leave these 3 OFF the board (do not place). The owner fits them through the lid so they line up with the key holes.
+10,SW4,1,Any,Tact 6x6x9.5,"Tact switch 6 x 6 mm, 9.5 mm tall, 4 pins (Back key)",6 x 6 mm THT,THT,
