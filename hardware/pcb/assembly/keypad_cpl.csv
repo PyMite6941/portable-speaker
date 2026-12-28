@@ -1,0 +1,11 @@
+Designator,Mid X (mm),Mid Y (mm),Layer,Rotation
+C2,32.00,2.50,Top,0
+D1,40.00,2.50,Top,0
+LED1,9.00,21.50,Top,0
+LED2,27.00,21.50,Top,0
+LED3,45.00,21.50,Top,0
+LED4,58.50,18.50,Top,0
+R3,48.00,2.50,Top,0
+R5,8.00,2.50,Top,0
+R7,24.00,2.50,Top,0
+R8,16.00,2.50,Top,0
