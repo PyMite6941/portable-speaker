@@ -64,14 +64,14 @@ boards, 1000 uF capacitor, headers and sockets, 12 jumper wires, slide switch.
 **Plug-in version adds:** DC-022 panel jack (5.5 x 2.1 mm), MP1584 step-down board, 1.1 A PTC fuse, SS34 diode,
 100 uF 25 V capacitor, 12 V 1 A adapter.
 
-**Hardware:** 4 x M3 x 35 and 12 x M3 x 8 screws, 16 x M3 heat-set inserts, 6 x M2 x 6 and 2 x M3 x 8 self-tapping screws, 4 rubber feet, 1 mm foam tape, a JST-XH 2-pin plug,
+**Hardware:** 4 x M3 x 35, 8 x M3 x 8 and 4 x M3 x 6 screws, 16 x M3 heat-set inserts, 6 x M2 x 5 self-tapping screws, 4 rubber feet, 1 mm foam tape, a JST-XH 2-pin plug,
 heat-shrink, insulating tape.
 
 **Tools:** 3D printer, soldering iron, multimeter, small screwdrivers, side cutters, hot glue gun, computer with
 the Arduino IDE.
 
 # 5. Print the case
-About 224 g of PLA, roughly ฿100-135 of filament. Print with 3 walls and 15% gyroid infill.
+About 241 g of PLA, roughly ฿110-145 of filament. Print with 3 walls and 15% gyroid infill.
 
 | Part | Colour | How to place it on the bed |
 |---|---|---|
@@ -121,17 +121,23 @@ Build it on a breadboard or loose wires first, and test, before anything goes in
 4. Board: ESP32 Dev Module. Tools > Partition Scheme > Huge APP. Upload.
 
 # 8. Assemble
-1. Melt the 4 heat-set inserts into the body's corner posts with the soldering iron at about 220 °C.
+1. Melt the 16 M3 heat-set inserts in with the soldering iron at about 220 °C: 4 in the body's corner posts, 4 round
+   the grille recess and 4 round each radiator hole.
 2. Push the 3 switches into the lid, then solder the keypad board onto their pins so they line up. Screw the
    board to the two posts with M2 screws. Push the printed knob onto the knob shaft.
-3. Melt in the 16 M3 inserts. Speaker: foam ring in the top pocket, lead down through the box and out of the floor hole,
-   speaker face up on the foam, grille on top with 4 x M3 x 8 screws. Radiators: foam ring, radiator, grey bezel ring
+3. Speaker: foam ring in the top pocket, lead down through the box and out of the floor hole,
+   speaker face up on the foam, grille on top with 4 x M3 x 6 screws. Radiators: foam ring, radiator, grey bezel ring
    with 4 x M3 x 8 screws on each side. Nothing is glued, so every part comes out again.
    The box must be airtight or the bass is lost.
-4. Slide the screen up into its rails from below, glass towards the window. The grille is already on (step 3).
+4. Cut the screen's header pins to 3 mm and solder its 9 wires straight on (no room for plugs behind it). Slide it up
+   into its rails from below, glass towards the window, header at the bottom. The grille is already on (step 3).
 5. In the base: main board on its 4 posts (M2 screws), ESP32 in its sockets with USB-C at the back hole. Battery
-   version: holder left of the main board, charger with its port in the left back cut-out. Slide switch in the
+   version: holder between its printed stops left of the main board, charger flat on its 2 posts above the cell with
+   its port in the notch at the top of the back wall. Slide switch in the
    right side wall. Power wires to J2, screen to J7, jumper wires J1 to J1.
+
+![Inside the battery version: every part at its real size](../img/fit/inside_battery.png)
+
 6. **Test everything with the case open.**
 7. Lid on the base (its rim drops inside), body on the lid, then the 4 M3 x 35 screws from underneath into the inserts.
    Snug, not tight. Stick the rubber feet into the 4 round seats.

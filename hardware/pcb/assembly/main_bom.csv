@@ -1,7 +1,7 @@
 Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
 1,C1,1,Any,1000 uF 16 V 10 x 12.5 mm,"1000 uF electrolytic capacitor, 10 V or more, 105 C","Radial, 5 mm lead spacing, max 10 mm wide, max 12.5 mm tall",THT,Polarised: + lead into the square pad. Must be 12.5 mm tall or less to fit the case.
 2,J1,1,Any,2x6 male pin header 2.54 mm,"Pin header 2 x 6, 2.54 mm, straight (cable to the keypad)",2x6 2.54 mm,THT,
-3,J2,1,Any,3-pin 3.5 mm PCB screw terminal,"Screw terminal, 3 pins, 3.5 mm pitch (power in: 5V, GND, BAT+)",3 pin 3.5 mm,THT,Wire entries facing the board edge.
+3,J2,1,Any,3-pin 3.5 mm PCB screw terminal,"Screw terminal, 3 pins, 3.5 mm pitch (power in: 5V, GND, BAT+)",3 pin 3.5 mm,THT,Wire entries facing the middle of the board: the board edge is next to the case wall.
 4,J7,1,Any,1x9 male pin header 2.54 mm,"Pin header 1 x 9, 2.54 mm (screen plug)",1x9 male 2.54 mm,THT,
 5,J8,1,Any,1x4 male pin header 2.54 mm,"Pin header 1 x 4, 2.54 mm (I2C / touch plug)",1x4 male 2.54 mm,THT,
 6,"R1, R2",2,Any,"Metal film resistor, 1%, 1/4 W",100k ohm,"Axial, 10.16 mm (0.4 in) lead spacing",THT,

@@ -53,6 +53,8 @@ jobs:
         run: python case/case.py
       - name: Check the parts fit together
         run: python case/check_fit.py
+      - name: Fit test, every part, board and screw in 3D (both versions)
+        run: python case/assembly.py --check
       - uses: actions/upload-artifact@v4
         with:
           name: case-stl

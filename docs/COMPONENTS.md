@@ -72,10 +72,10 @@ frame onto the foam, which seals the box. To swap the speaker, undo 4 screws and
 | Part | Count |
 |---|---|
 | M3 x 35 mm screws (base + lid + body, into the body's corner posts) | 4 |
-| M3 x 8 mm screws (4 for the grille, which also holds the speaker; 8 for the 2 radiator rings) | 12 |
+| M3 x 8 mm screws (the 2 radiator rings, 4 each) | 8 |
+| M3 x 6 mm screws (the grille, which also holds the speaker) | 4 |
 | M3 heat-set inserts (4 corner posts, 4 grille, 8 radiator rings) | 16 |
-| M2 x 6 self-tapping screws (main board 4, keypad board 2) | 6 |
-| M3 x 8 self-tapping screws through the battery holder's own holes into the floor | 2 |
+| M2 x 5 self-tapping screws (main board 4, keypad board 2) | 6 |
 | JST-XH 2-pin plug + header (speaker plug on the amp) | 1 pair |
 | Rubber feet | 4 |
 | 12 female-female jumper wires (keypad cable), some 22 AWG wire, heat-shrink | 1 set |

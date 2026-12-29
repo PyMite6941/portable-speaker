@@ -78,7 +78,7 @@ PARTS = {
                    type="THT", mfr="Any", mpn="2x6 male pin header 2.54 mm"),
         "J2": dict(desc="Screw terminal, 3 pins, 3.5 mm pitch (power in: 5V, GND, BAT+)", pkg="3 pin 3.5 mm",
                    type="THT", mfr="Any", mpn="3-pin 3.5 mm PCB screw terminal",
-                   note="Wire entries facing the board edge."),
+                   note="Wire entries facing the middle of the board: the board edge is next to the case wall."),
         "C1": dict(desc="1000 uF electrolytic capacitor, 10 V or more, 105 C", pkg="Radial, 5 mm lead spacing, "
                    "max 10 mm wide, max 12.5 mm tall", type="THT", mfr="Any", mpn="1000 uF 16 V 10 x 12.5 mm",
                    note="Polarised: + lead into the square pad. Must be 12.5 mm tall or less to fit the case."),
